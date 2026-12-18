@@ -4,12 +4,16 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 18 December 2026, at the end of stage 2.
+Updated 18 December 2026, after task 3.1.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), and stage 2. The owner decided to continue, as the stage 2 rule said.
-- **Next:** stage 3, starting with task 3.1.
-- **On GitHub:** everything up to task 2.4. The owner still needs to confirm that the GitHub checks passed for the motor version.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said) and task 3.1.
+- **Next:** task 3.2, then 3.3.
+- **On GitHub:** everything up to the end of stage 2. The owner still needs to confirm that the GitHub checks passed for the motor version.
 - **Not opened:** the fraud answers for the final pair (seed 49).
+
+**To settle before 3.2**
+
+- How to identify other people in the graph. The files give only a name, and reports must show IDs only.
 
 **Things the next tasks must allow for**
 
@@ -105,7 +109,7 @@ The healthcare code is saved under the Git tag `healthcare-study`, then removed 
 **Goal:** load the claims and links into Neo4j safely and repeatably.
 **You can demonstrate:** clicking from a claim to its garage, and on to connected claims.
 
-- [ ] **3.1 First Cypher and constraints (1 h) [F2].** Files: `cypher/constraints.cypher`. Depends on: stage 2. Done when: a duplicate ID is refused.
+- [x] **3.1 First Cypher and constraints (1 h) [F2].** Files: `cypher/constraints.cypher`, `src/fraudai/graph/load.py`, `tests/integration/test_graph.py`. Depends on: stage 2. Done when: a duplicate ID is refused.
 - [ ] **3.2 Load the graph (1 h) [F1, F2].** Files: `src/fraudai/graph/load.py`, `cypher/load_*.cypher`. Depends on: 3.1. Done when: everything loads with `source_file` and `load_id`.
 - [ ] **3.3 Check the graph (1 h) [F2].** Files: `src/fraudai/graph/checks.py`, `tests/integration/test_graph.py`, `docs/learning/stage-3.md`. Depends on: 3.2. Done when: counts match the files, and loading again changes nothing.
 
