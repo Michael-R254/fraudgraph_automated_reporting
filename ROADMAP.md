@@ -4,11 +4,11 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 18 December 2026, after task 3.2.
+Updated 18 December 2026, at the end of stage 3.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said) and tasks 3.1 and 3.2.
-- **Next:** task 3.3, which ends stage 3.
-- **On GitHub:** everything up to task 3.1. The owner still needs to confirm that the GitHub checks passed for the motor version.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said) and stage 3.
+- **Next:** stage 4, starting with task 4.1.
+- **On GitHub:** everything up to task 3.2. The owner still needs to confirm that the GitHub checks passed for the motor version.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -35,7 +35,7 @@ Target: 31 December 2026, at 2 hours a day. From 19 December that is 13 sessions
 | --- | --- | --- | --- |
 | 1. Set up the repository | Done | 0 | Done |
 | 2. Check the data and baseline **[MIN]** | Done (planned as 5) | 5 | Done |
-| 3. Build the graph **[MIN]** | 3 | 8 | 3 to 4 |
+| 3. Build the graph **[MIN]** | Done (planned as 3) | 8 | Done |
 | 4. Signals and ranking **[MIN]** | 4 | 12 | 5 to 6 |
 | 5. Lock the evidence **[MIN]** | 3 | 15 | 7 to 8 |
 | 6, first part: investigator report without an LLM **[MIN]** | 2 | 17 | 8 to 9 |
@@ -108,7 +108,7 @@ The healthcare code is saved under the Git tag `healthcare-study`, then removed 
 
 - [x] **3.1 First Cypher and constraints (1 h) [F2].** Files: `cypher/constraints.cypher`, `src/fraudai/graph/load.py`, `tests/integration/test_graph.py`. Depends on: stage 2. Done when: a duplicate ID is refused.
 - [x] **3.2 Load the graph (1 h) [F1, F2].** Files: `src/fraudai/graph/load.py`, `cypher/load_*.cypher`. Depends on: 3.1. Done when: everything loads with `source_file` and `load_id`.
-- [ ] **3.3 Check the graph (1 h) [F2].** Files: `src/fraudai/graph/checks.py`, `tests/integration/test_graph.py`, `docs/learning/stage-3.md`. Depends on: 3.2. Done when: counts match the files, and loading again changes nothing.
+- [x] **3.3 Check the graph (1 h) [F2].** Files: `src/fraudai/graph/checks.py`, `tests/integration/test_graph.py`, `docs/learning/stage-3.md`. Depends on: 3.2. Done when: counts match the files, and loading again changes nothing.
 
 **Tests:** loading twice adds nothing; no "Missing" broker; no answer column anywhere in the graph.
 

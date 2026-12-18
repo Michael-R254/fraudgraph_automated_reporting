@@ -57,12 +57,16 @@ def write(transaction: neo4j.Transaction, data: Loaded, load_id: str) -> None:
         run(name, data.links[data.links["party_type"] == kind], ["ClaimID", "party"])
 
 
-def main() -> None:
+def development_data() -> tuple[Loaded, str]:
+    """The claims and links, and a load_id that is always the same for the same files."""
     # Both datasets in a pair have the same claims and links, so one graph serves both.
-    dataset = f"{load_settings().development_seed}_network"
-    data = load(dataset)
+    data = load(f"{load_settings().development_seed}_network")
     files = b"".join((MOTOR / name).read_bytes() for name in data.rows_read)
-    load_id = hashlib.sha256(files).hexdigest()[:12]
+    return data, hashlib.sha256(files).hexdigest()[:12]
+
+
+def main() -> None:
+    data, load_id = development_data()
 
     def check_then_write(transaction):
         refuse_other_loads(transaction, load_id)

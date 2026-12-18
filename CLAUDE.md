@@ -69,6 +69,7 @@ Run these from the project folder.
 | Run the stage 2 connection test | `uv run python -m fraudai.ranking.quick_links` |
 | Start the databases | `docker compose up -d --wait` |
 | Load the graph (databases must be running) | `uv run python -m fraudai.graph.load` |
+| Check the graph against the files | `uv run python -m fraudai.graph.checks` |
 | Stop them and keep the data | `docker compose down` |
 | Run all tests (databases must be running) | `uv run pytest` |
 | Run only the fast tests | `uv run pytest tests/unit` |

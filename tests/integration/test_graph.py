@@ -5,8 +5,9 @@ import pytest
 from neo4j.exceptions import ConstraintError
 
 from fraudai.db import connect_neo4j
-from fraudai.graph.load import apply_constraints, refuse_other_loads, write
-from fraudai.ingest.load import Loaded
+from fraudai.graph.checks import compare, expected, read_graph
+from fraudai.graph.load import apply_constraints, development_data, refuse_other_loads, write
+from fraudai.ingest.load import MOTOR, Loaded
 
 LABELS = ["Claim", "Policyholder", "Garage", "Broker", "Person"]
 TEST_ID = "only-used-by-tests"
@@ -112,3 +113,48 @@ def test_different_data_is_refused(undone):
     undone.run("CREATE (:Claim {id: $id, load_id: 'another load'})", id=TEST_ID).consume()
     with pytest.raises(RuntimeError, match="from other data"):
         refuse_other_loads(undone, TEST_ID)
+
+
+def test_the_checker_accepts_a_good_load_and_names_every_planted_fault(undone):
+    wanted = expected(small_load(), TEST_ID)
+    write(undone, small_load(), TEST_ID)
+
+    def problems():
+        # Only this test's nodes and relationships, because the real graph may be loaded too.
+        found = [(key, p) for key, p in read_graph(undone) if p.get("load_id") == TEST_ID]
+        return sorted(compare(wanted, found))
+
+    assert problems() == []
+    for fault in (
+        "MATCH (:Claim {id: 'T1'})-[r:INVOLVES]->() DELETE r",
+        "MATCH (c:Claim {id: 'T1'}) SET c.answer = true",  # a column that should not be there
+    ):
+        undone.run(fault).consume()
+    undone.run(
+        "MATCH (c:Claim {id: 'T2'}), (h:Policyholder {id: 'TH'}) "
+        "CREATE (c)-[:ARRANGED_BY {load_id: $id}]->(:Broker {id: 'Missing', load_id: $id}) "
+        "CREATE (h)-[:MADE {load_id: $id, source_file: 'links'}]->(c)",
+        id=TEST_ID,
+    ).consume()
+    assert problems() == [
+        "details differ: Claim T1 (answer)",
+        "missing: T1 INVOLVES TP",
+        "not in the files: Broker Missing",
+        "not in the files: T2 ARRANGED_BY Missing",
+        "there twice: TH MADE T2",
+    ]
+
+
+# The data is not in Git, so this only runs on a computer that has made it.
+@pytest.mark.skipif(not MOTOR.exists(), reason="run simulator/make_data.py first")
+def test_the_real_graph_matches_the_files_and_loading_again_changes_nothing(undone):
+    data, load_id = development_data()
+    wanted = expected(data, load_id)
+    before = read_graph(undone)
+    if before:  # already loaded, so check it as it stands
+        assert compare(wanted, before) == []
+    refuse_other_loads(undone, load_id)
+    write(undone, data, load_id)
+    after = read_graph(undone)
+    assert len(after) == 20_996 + 31_010
+    assert compare(wanted, after) == []

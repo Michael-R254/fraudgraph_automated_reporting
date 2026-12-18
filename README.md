@@ -4,7 +4,7 @@ Ranks motor insurance claims for fraud review, shows the connections behind each
 
 **All the data is simulated.** A good result here shows that the method finds a pattern planted on purpose. It does not show that it catches real fraud.
 
-**Status:** stage 2 of 8 is complete. In a quick test on simulated data, connections between claims improved the ranking where a network effect was planted and added nothing where it was not. See the [results](docs/model-document.md). The graph, signals and reports are not built yet.
+**Status:** stage 3 of 8 is complete. The claims graph is built. In a quick test on simulated data, connections between claims improved the ranking where a network effect was planted and added nothing where it was not. See the [results](docs/model-document.md). The signals and reports are not built yet.
 
 ## Why it starts with a negative result
 
@@ -19,7 +19,8 @@ You need Git, [Docker Desktop](https://www.docker.com/products/docker-desktop/) 
 1. Copy `.env.example` to `.env` and set two different passwords.
 2. Start the databases: `docker compose up -d --wait`
 3. Make the data, which takes a few minutes: `uv run python simulator/make_data.py`
-4. Run the tests: `uv run pytest`
+4. Load the graph: `uv run python -m fraudai.graph.load`
+5. Run the tests: `uv run pytest`
 
 ## Read more
 
