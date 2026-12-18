@@ -40,3 +40,7 @@ Missing values are written as the text `NA`.
 5. **Physicians:** 100,737 different IDs. "Other" is blank on 88% of inpatient and 62% of outpatient claims. "Attending" is blank on 0.3% of both.
 
 The full graph would have about 814,000 nodes.
+
+## Loading result (task 2.1)
+
+`uv run python -m fraudai.ingest.load` read all 696,767 patient and claim rows, kept every one and rejected none. Rejected rows, if there are ever any, are listed with reasons in `data/processed/rejected_rows.csv`.

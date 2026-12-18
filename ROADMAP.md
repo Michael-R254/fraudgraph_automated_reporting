@@ -60,7 +60,7 @@ The hours below are guesses at **your** time for running, reading, learning and 
   - Files: `pyproject.toml`, `uv.lock`, `config/settings.yaml`, `src/fraudai/settings.py`, `tests/unit/`, `tests/integration/`
   - Depends on: 1.1
   - Done when: `uv run pytest` passes
-- [ ] **1.3 GitHub checks, first commit and learning page (1 h).** Review the files to be committed, then commit and push after approval.
+- [x] **1.3 GitHub checks, first commit and learning page (1 h).** Review the files to be committed, then commit and push after approval.
   - Files: `.github/workflows/ci.yml`, `CLAUDE.md` (commands), `docs/learning/stage-1.md`
   - Depends on: 1.2
   - Done when: the GitHub checks pass
@@ -78,7 +78,7 @@ The hours below are guesses at **your** time for running, reading, learning and 
 **Goal:** find out whether connections between providers add anything beyond billing volume, before building a graph.
 **You can demonstrate:** a baseline score, and a decision based on a rule written in advance.
 
-- [ ] **2.1 Loader and validation (1 h) [F1].** Read the files and list rejected rows with reasons. Includes a labels guard: only split and evaluation code may open the labels file.
+- [x] **2.1 Loader and validation (1 h) [F1].** Read the files and list rejected rows with reasons. Includes a labels guard: only split and evaluation code may open the labels file.
   - Files: `src/fraudai/ingest/load.py`, `tests/unit/test_load.py`
   - Depends on: stage 1
   - Done when: row counts match `docs/data-notes.md`, and planted bad rows are rejected with the right reason
