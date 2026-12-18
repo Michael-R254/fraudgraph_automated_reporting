@@ -12,11 +12,15 @@ ROOT = Path(__file__).resolve().parents[2]
 class Settings:
     random_seed: int
     holdout_share: float
+    cv_folds: int
+    cv_repeats: int
 
     def __post_init__(self):
         # type() rather than isinstance(), because Python counts True as a whole number.
-        if type(self.random_seed) is not int or self.random_seed < 0:
-            raise ValueError("random_seed must be a whole number, 0 or more")
+        for name, smallest in (("random_seed", 0), ("cv_folds", 2), ("cv_repeats", 1)):
+            value = getattr(self, name)
+            if type(value) is not int or value < smallest:
+                raise ValueError(f"{name} must be a whole number, {smallest} or more")
         if type(self.holdout_share) is not float or not 0 < self.holdout_share < 1:
             raise ValueError("holdout_share must be a decimal between 0 and 1")
 

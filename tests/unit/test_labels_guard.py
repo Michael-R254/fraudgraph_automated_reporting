@@ -20,6 +20,14 @@ def test_only_ranking_code_mentions_the_labels():
     assert files_mentioning_labels(ROOT / "src" / "fraudai") == []
 
 
+def test_only_the_split_file_opens_the_labels():
+    """Everything else must use development_labels(), which hides the held-out providers."""
+    source = ROOT / "src" / "fraudai"
+    opens = re.compile(r"PotentialFraud|_read_labels|Train-")
+    found = [p.name for p in source.rglob("*.py") if opens.search(p.read_text(encoding="utf-8"))]
+    assert found == ["split.py"]
+
+
 def test_the_guard_notices_a_leak(tmp_path):
     for folder in ("signals", "ranking"):
         (tmp_path / folder).mkdir()

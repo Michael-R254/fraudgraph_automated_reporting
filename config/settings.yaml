@@ -5,3 +5,8 @@ random_seed: 42
 
 # Share of providers set aside and not opened until stage 8.
 holdout_share: 0.2
+
+# Practice tests on the other providers: 5 groups, repeated 10 times.
+# The stage 2 decision rule depends on these two. Do not change them.
+cv_folds: 5
+cv_repeats: 10

@@ -82,7 +82,7 @@ The hours below are guesses at **your** time for running, reading, learning and 
   - Files: `src/fraudai/ingest/load.py`, `tests/unit/test_load.py`
   - Depends on: stage 1
   - Done when: row counts match `docs/data-notes.md`, and planted bad rows are rejected with the right reason
-- [ ] **2.2 Split the providers (1 h).** Set aside 20%, keeping the label balance and printing nothing about labels. Fix the repeated five-fold splits for everyone else. Adds scikit-learn.
+- [x] **2.2 Split the providers (1 h).** Set aside 20%, keeping the label balance and printing nothing about labels. Fix the repeated five-fold splits for everyone else. Adds scikit-learn.
   - Files: `src/fraudai/ranking/split.py`, `data/labels/split.csv`, `tests/unit/test_split.py`
   - Depends on: 2.1
   - Done when: the same seed gives the same split, and no provider is in two groups
