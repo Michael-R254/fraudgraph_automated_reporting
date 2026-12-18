@@ -18,6 +18,26 @@ Simulated with iFraudSimulator 0.1.1. Remake or recheck it with `uv run python s
 
 In each pair, the claims and links files are identical for both datasets. Only the fraud answers differ.
 
+**Files.** Claims and links are in `data/raw/motor/` and answers are in `data/labels/motor/`. Names look like `46_network_claims.csv`, `46_network_links.csv` and `46_network_answers.csv`. Links have three columns: `ClaimID`, `party_type` (`Garage`, `Broker`, `Person` or `Policyholder`) and `party`.
+
+**Columns in the claims file**
+
+| Use | Columns |
+| --- | --- |
+| IDs | `ClaimID`, `IDPH` (policyholder), `ContractID` |
+| Claim | `ClaimAmountOrig`, `ClaimAgeOrig` (months from contract start to the incident), `ClaimDate` (years from contract start, not a calendar date), `Police`, `nPersons` |
+| Policy and car | `NrContractsPH`, `ExpPH`, `ExpPHContracts`, `Coverage`, `Fuel`, `BonusMalus`, `AgeCar`, `ValueCar`, `OrigValueCar`, `NClaims` |
+| Links | `Garage`, `Broker`, `Expert`, `Policyholder` (a name) |
+| Simulator's own checks | `Rule1`, `Rule2`, `Rule3`, `Investigated` |
+| Left out of the ranking: age and gender | `AgePH`, `AgePHOrig`, `AgePHScaled`, `AgePHBin`, `GenderPH` |
+| Drop: simulator internals | `Lambda`, `RateNrContracts`, `nodeID` |
+| Drop: rescaled copies | `ClaimAmount`, `ClaimAge`, `ValueCarScaled`, `AgeCarScaled`, `AgeCarBin`, `BonusMalusBin` |
+
+- Only `Broker` (3,682 claims) and `Expert` (4,843) have blanks in the development pair. A blank expert mostly means a small claim.
+- Experts are not in the links file, because the simulator leaves them out of its network.
+- Garage and broker links match the claims file, and `nPersons` matches the number of person links.
+- `Rule1` and `Rule2` (large claims for the car) are true for only 12 and 21 claims, so S4 cannot rely on them alone. `Rule3` (another claim within a year) is true for 870.
+
 **Seeds tried.** Seeds were judged only on whether the simulator ran, never on fraud results. At this size, 42, 44 and 47 lost every broker, 45 and 48 failed with "Stuck in loop", and 46 and 49 worked. Seed 50 passed the first check but was not needed.
 
 # Healthcare data (finished study)

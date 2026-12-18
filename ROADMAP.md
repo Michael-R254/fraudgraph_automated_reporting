@@ -2,6 +2,33 @@
 
 Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPEC.md` is the source of truth, and `docs/decision-log.md` records agreed changes.
 
+## Where we are
+
+Updated 18 December 2026, at the end of the first day.
+
+- **Done:** stage 1, the healthcare study (a negative result, now finished), and task 2.1.
+- **Next:** task 2.2, then 2.3, 2.4 and 2.5.
+- **On GitHub:** everything up to and including this handover. The owner still needs to confirm that the GitHub checks passed for the motor version.
+- **Not opened:** the fraud answers for the final pair (seed 49).
+
+**To settle before any result is seen**
+
+- **Before 2.3:** which claim details go in the baseline. Age and gender stay out.
+- **Before 2.4:** the exact connection measures and model to compare. The decision rule itself is approved and fixed.
+
+**Things the next tasks must allow for**
+
+- Policyholder links use names, and a few people share one. Use `IDPH` from the claims file as the policyholder's identity. Column notes are in `docs/data-notes.md`.
+- Practice tests must keep each `IDPH` in one group and keep the fraud balance even.
+- S1 must use answers from training claims only, and must leave out a training claim's own answer.
+- The simulator plants its effect through connections two steps away: claims that share a garage, broker, policyholder or other person.
+
+**How we work**
+
+- Commit and push only after the owner approves. `START_PROMPT.md` stays on the owner's computer and is never committed.
+- The GitHub repository is private, so the owner checks the Actions page.
+- Run the unit tests, database tests and style checks at the same time to save waiting.
+
 ## Time plan
 
 Target: 31 December 2026, at 2 hours a day. From 19 December that is 13 sessions, or 26 hours. The hours are guesses at **your** time for running, reading, learning and deciding.
