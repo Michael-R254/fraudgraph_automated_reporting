@@ -44,3 +44,38 @@ The full graph would have about 814,000 nodes.
 ## Loading result (task 2.1)
 
 `uv run python -m fraudai.ingest.load` read all 696,767 patient and claim rows, kept every one and rejected none. Rejected rows, if there are ever any, are listed with reasons in `data/processed/rejected_rows.csv`.
+
+## How providers are connected (task 2.3)
+
+From `uv run python -m fraudai.ingest.profile`, on all 558,211 claims. No fraud labels were used.
+
+| Measure | Patients | Physicians |
+| --- | --- | --- |
+| Total | 138,556 | 100,737 |
+| Seen at 2 or more providers | 66.1% | 7.6% |
+| Most providers for one | 20 | 10 |
+| Providers connected to at least one other | 99.5% | 72.6% |
+| Connected pairs of providers | 168,104 | 6,243 |
+| Shared per pair, median | 1 | 1 |
+| Shared per pair, highest | 559 | 52 |
+| Pairs sharing 10 or more | 8,652 | 62 |
+| Connected pairs with the same home county | 7.5% | 12.1% |
+| Connected pairs with the same home state | 38.5% | 62.0% |
+
+A provider's home county is where most of its patients live. For a small provider this can rest on one or two patients.
+
+**Size:** the median provider has 31 claims and the largest has 8,240. The largest 10% hold 60.8% of all claims.
+
+**Repeated claims** (same patient, exactly the same diagnosis and procedure codes):
+
+| Within | Claims | Same provider |
+| --- | --- | --- |
+| 0 days | 32 | 96.9% |
+| 7 days | 71 | 76.1% |
+| 30 days | 177 | 52.0% |
+
+What this suggests:
+
+- Being connected is normal, so a connection alone means nothing. Only unusually strong sharing could be useful.
+- Larger providers share more simply because they see more patients, so size must be allowed for.
+- S1 will flag very few claims if codes must match exactly. Whether to allow partial matches is a choice for task 4.4.

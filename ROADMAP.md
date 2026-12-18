@@ -86,7 +86,7 @@ The hours below are guesses at **your** time for running, reading, learning and 
   - Files: `src/fraudai/ranking/split.py`, `data/labels/split.csv`, `tests/unit/test_split.py`
   - Depends on: 2.1
   - Done when: the same seed gives the same split, and no provider is in two groups
-- [ ] **2.3 Profile sharing without labels (1 h).** Measure shared patients and physicians, possible repeat claims, and how much sharing is within one county.
+- [x] **2.3 Profile sharing without labels (1 h).** Measure shared patients and physicians, possible repeat claims, and how much sharing is within one county.
   - Files: `src/fraudai/ingest/profile.py`, `docs/data-notes.md`
   - Depends on: 2.1
   - Done when: the results are written up in plain English
