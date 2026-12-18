@@ -1,0 +1,21 @@
+# Decision log
+
+Where an entry differs from `SPEC.md`, the entry here applies until the spec is updated.
+
+| # | Date | Decision | Reason |
+| --- | --- | --- | --- |
+| 1 | 2026-12-18 | Start again with the healthcare plan and an empty Git history | The earlier motor plan was dropped. Motor is now in the spec's "Later" list |
+| 2 | 2026-12-18 | Report S2 and S3 on their own, as well as S1 to S4 together | S1 and S4 do not need a graph, so they must not be credited to it |
+| 3 | 2026-12-18 | Rank with a simple trained model. Score each provider using a model that did not train on that provider | The spec did not say how the rank is made. Scoring a provider the model has already seen looks better than it is |
+| 4 | 2026-12-18 | Store human decisions in their own table, pointing to the evidence pack | A locked pack cannot have a decision written into it later |
+| 5 | 2026-12-18 | Use the 200-provider sample only to test that code runs | Random sampling removes most links between providers, which weakens S2 and S3 |
+| 6 | 2026-12-18 | Fix the size-matched groups in stage 2, before any graph result is seen | This is the main test, so the groups must not be chosen to suit the answer |
+| 7 | 2026-12-18 | The split script may read labels only to keep the same label balance, and prints nothing about them | A fair split needs the balance, but the held-out set must stay unexplored |
+| 8 | 2026-12-18 | Call our billing baseline "close to" the preprint's, not "reproduced" | We use 80% of providers, so the score may differ |
+| 9 | 2026-12-18 | S1: keep procedure codes on the claim. Two blank codes are not a match | The spec needs these codes but the graph model leaves them out |
+| 10 | 2026-12-18 | S5: base case mix on inpatient share, diagnoses and chronic conditions | The spec does not define case mix |
+| 11 | 2026-12-18 | Record the prompt version with each report | Auditors need it, and the pack is made before any prompt runs |
+| 12 | 2026-12-18 | Add pandas, uv and Ruff | Reading the files, installing exact versions, and checking code style |
+| 13 | 2026-12-18 | Approve the roadmap, including the stage 2 go/no-go rule | The rule is fixed before any result is seen, so it cannot be bent to fit |
+| 14 | 2026-12-18 | S4: build it as a small check, but leave it out of the ranking model | No claim in this data falls after a recorded death, so S4 is the same for every provider |
+| 15 | 2026-12-18 | S2: use patient state and county to test the "same area" explanation | The data has both, although the spec does not mention them |

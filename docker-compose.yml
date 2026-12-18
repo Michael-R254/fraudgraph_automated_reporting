@@ -1,0 +1,43 @@
+# Start everything:  docker compose up -d --wait
+# Stop, keep data:   docker compose down
+# n8n and the Python API are added in the stages that need them.
+name: fraudai
+
+services:
+  neo4j:
+    image: neo4j:5.26.35-community
+    environment:
+      # Used only when the data volume is empty (the first start).
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?copy .env.example to .env and set NEO4J_PASSWORD}
+    ports:
+      # 127.0.0.1 means this computer only.
+      - "127.0.0.1:7474:7474" # browser
+      - "127.0.0.1:7687:7687" # used by programs
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:7474 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: fraudai
+      POSTGRES_DB: fraudai
+      # Used only when the data volume is empty (the first start).
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env and set POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U fraudai -d fraudai"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+volumes:
+  neo4j_data:
+  postgres_data:

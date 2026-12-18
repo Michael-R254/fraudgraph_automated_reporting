@@ -1,0 +1,71 @@
+# Fraud graph project
+
+Ranks healthcare providers for fraud review and writes evidence-backed reports.
+`SPEC.md` is the source of truth. `ROADMAP.md` (once written) tracks progress.
+
+## How to work
+
+- Read the relevant part of `SPEC.md` before starting a task.
+- Work on one roadmap task at a time. Do not start a stage until the previous stage's check has passed.
+- Write or update tests with every behaviour change, and run them before calling a task done.
+- If the spec is unclear, contradictory or wrong about the data, stop and ask. Do not guess.
+- Explain choices in plain language. The owner must be able to defend them in an interview.
+- Do not add a technology that is not in the spec without asking.
+- Report failed checks and weak results honestly. Never adjust a target to make it pass.
+
+## Explain the work simply
+
+The owner is learning as we build. Use plain English and short sentences. Explain any technical term the first time it appears, using an example from this project.
+
+- **Before a stage:** in about five sentences, say what we are building, why it matters and how it fits the whole project.
+- **Before a task:** in two or three sentences, say what you are about to do and why. Name the files you will change.
+- **During a task:** speak up only for a decision, a surprise or a problem. Do not narrate every command.
+- **After a task:** say what changed, how we know it works, and one thing worth understanding. Point to the most important file or function to read.
+- **After a stage:** add a one-page summary to `docs/learning/stage-N.md` covering what we built, how it works, the choices we made, its limits and three likely interview questions with short answers. Then ask the owner three questions, one at a time, to check understanding.
+
+When there is a real choice, give the options, the trade-off and your recommendation. If the owner says "simpler", explain it again with an everyday comparison and no code.
+
+## Rules that must never be broken
+
+- The system flags potential fraud. A person decides. Never write "fraudulent" or "guilty" about a provider or claim in a report.
+- Code computes every number, score and rank. The LLM only words facts from a locked evidence pack.
+- Every generated sentence cites an evidence ID. Reject uncited text, unknown IDs and changed numbers.
+- A report must still be produced if the LLM is unavailable.
+- "Nothing found" and "could not check" are different results and must be shown differently.
+- n8n coordinates only. No fraud logic goes in n8n.
+- Treat data values and LLM output as untrusted: use query parameters in Cypher and SQL, and escape text before display.
+
+## Data rules
+
+- Raw files go in `data/raw/` and the fraud labels go in `data/labels/`. Both are read-only and never committed. Check `.gitignore` before the first commit.
+- Never commit secrets. Use `.env`, and commit only `.env.example`.
+- `PotentialFraud` never enters Neo4j or any signal. It is used only for training and evaluation.
+- Set aside 20% of providers before exploring labels. Do not open that set until stage 8.
+- Split by provider, never by claim.
+- When sampling, choose whole providers and keep all their claims.
+- Leave missing physicians missing. Never create a shared "Missing" node.
+- Confirm real column names before writing loaders.
+
+## Files and access
+
+- `FILES_NEEDED.md` lists everything the owner must supply. Check it before starting a task and keep it up to date.
+- If a needed file or key is missing, ask the owner and say where to save it. Never invent a substitute or use an unofficial copy.
+- Never ask for a password or key in chat, and never print one. The owner adds keys to `.env`.
+- Never overwrite, move or delete an existing file without asking.
+- Work only inside this project folder. Do not create a second project folder inside it.
+
+## Commands
+
+Run these from the project folder.
+
+| Job | Command |
+| --- | --- |
+| First-time setup | Copy `.env.example` to `.env`, set both passwords, then `uv sync` |
+| Start the databases | `docker compose up -d --wait` |
+| Stop them and keep the data | `docker compose down` |
+| Run all tests (databases must be running) | `uv run pytest` |
+| Run only the fast tests | `uv run pytest tests/unit` |
+| Check code style | `uv run ruff check .` and `uv run ruff format --check .` |
+| Fix code layout | `uv run ruff format .` |
+
+Never run `docker compose down -v` without asking. It deletes everything in both databases.

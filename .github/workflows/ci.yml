@@ -1,0 +1,24 @@
+# Repeats our checks on a clean computer after every push.
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.7"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # Placeholder passwords are fine here: the computer is deleted afterwards.
+      - run: cp .env.example .env
+      - run: docker compose up -d --wait
+      - run: uv run pytest

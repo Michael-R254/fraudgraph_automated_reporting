@@ -1,0 +1,31 @@
+# Secrets: never commit passwords or keys
+.env
+.env.*
+!.env.example
+kaggle.json
+
+# Data: nothing inside data/ is committed except the empty-folder markers.
+# data/sample/ stays ignored until the demo sample is made and approved (task 8.1).
+/data/**
+!/data/*/
+!/data/*/.gitkeep
+
+# Original downloads, and files saved in the wrong place by accident
+/downloads/
+/*.csv
+*.zip
+
+# Generated reports
+/output/**
+!/output/*/
+!/output/*/.gitkeep
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+/dist/

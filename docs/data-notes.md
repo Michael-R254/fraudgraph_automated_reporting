@@ -1,0 +1,42 @@
+# Data notes
+
+Source: Kaggle, "Healthcare Provider Fraud Detection Analysis" by rohitrox. Checked 18 December 2026.
+The fraud label values have not been looked at. Only the label file's columns, row count and provider IDs were checked.
+
+**Licence:** CC0: Public Domain, as read from the Kaggle page by the project owner on 18 December 2026. CC0 allows sharing, including sample data.
+
+**Still unknown:** where the uploader got the data. A CC0 label only holds if the uploader had the right to apply it. Say this wherever the data is described.
+
+## Files
+
+The originals are in `downloads/` (ignored by Git). Exact copies of the four training files are in `data/raw/` and `data/labels/`, set to read-only.
+
+| File | Rows | Spec says | Match |
+| --- | --- | --- | --- |
+| `data/labels/Train-1542865627584.csv` | 5,410 | 5,410 | Yes |
+| `data/raw/Train_Beneficiarydata-1542865627584.csv` | 138,556 | 138,556 | Yes |
+| `data/raw/Train_Inpatientdata-1542865627584.csv` | 40,474 | 40,474 | Yes |
+| `data/raw/Train_Outpatientdata-1542865627584.csv` | 517,737 | 517,737 | Yes |
+
+Claim start dates run from 2008-11-27 to 2009-12-31, as the spec says. The 9.35% label rate has not been checked.
+
+No malformed rows, repeated claim IDs, unknown patients or non-numeric amounts were found. No claim ends before it starts. The claims and the labels file contain the same 5,410 providers.
+
+## Real column names
+
+- **Labels:** `Provider`, `PotentialFraud`
+- **Beneficiary:** `BeneID`, `DOB`, `DOD`, `Gender`, `Race`, `RenalDiseaseIndicator`, `State`, `County`, `NoOfMonths_PartACov`, `NoOfMonths_PartBCov`, eleven `ChronicCond_*` columns (`Alzheimer`, `Heartfailure`, `KidneyDisease`, `Cancer`, `ObstrPulmonary`, `Depression`, `Diabetes`, `IschemicHeart`, `Osteoporasis`, `rheumatoidarthritis`, `stroke`), `IPAnnualReimbursementAmt`, `IPAnnualDeductibleAmt`, `OPAnnualReimbursementAmt`, `OPAnnualDeductibleAmt`
+- **Inpatient and outpatient:** `BeneID`, `ClaimID`, `ClaimStartDt`, `ClaimEndDt`, `Provider`, `InscClaimAmtReimbursed`, `AttendingPhysician`, `OperatingPhysician`, `OtherPhysician`, `ClmAdmitDiagnosisCode`, `DeductibleAmtPaid`, `ClmDiagnosisCode_1` to `_10`, `ClmProcedureCode_1` to `_6`
+- **Inpatient only:** `AdmissionDt`, `DischargeDt`, `DiagnosisGroupCode`
+
+Missing values are written as the text `NA`.
+
+## Differences from the spec, and surprises
+
+1. **S4 finds nothing.** 1,421 patients have a recorded death and 4,131 claims, but no claim starts or ends after the recorded date.
+2. **Death dates are only recorded to the month.** Every one is the first of a month, so the true day is unknown.
+3. **Outpatient claims almost never have procedure codes.** Only 162 of 517,737 do. S1 must rely on diagnosis codes there.
+4. **Patient state and county are available.** The spec says there are no addresses, which is true, but area can be used to test the "same area" explanation for S2.
+5. **Physicians:** 100,737 different IDs. "Other" is blank on 88% of inpatient and 62% of outpatient claims. "Attending" is blank on 0.3% of both.
+
+The full graph would have about 814,000 nodes.
