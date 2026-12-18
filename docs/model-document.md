@@ -26,3 +26,40 @@ From `uv run python -m fraudai.ranking.baseline`. It uses the 4,328 development 
 - PR-AUC should not be compared between rows, because the share of labelled providers differs.
 - In the largest group, the top 10% has room for only 86 of 236 labelled providers, so 36% is the best possible.
 - Ranking by number of claims is much weaker: 0.376 PR-AUC and 0.802 ROC-AUC. What matters is the money paid, not just how many claims there are.
+
+## Stage 2 test: does sharing add anything beyond billing volume? (task 2.5)
+
+**Result: no. The approved rule says "stop and rethink".**
+
+From `uv run python -m fraudai.ranking.quick_sharing`. It takes about a minute, and two runs gave identical output.
+
+| Part of the rule | Needed | Result |
+| --- | --- | --- |
+| Providers sharing more patients than their size predicts | At least 5% | **3.3%** (179 of 5,410) |
+| Repeats where sharing improved PR-AUC, averaged over size groups | At least 8 of 10 | **1 of 10** (average gain -0.0021) |
+| Billing alone, ROC-AUC | At least 0.60 | 0.934 |
+
+| Providers | PR-AUC, volume only | With sharing | Gain | Better in |
+| --- | --- | --- | --- | --- |
+| All sizes | 0.683 | 0.681 | -0.002 | 0 of 10 |
+| 1 to 21 claims | 0.218 | 0.214 | -0.005 | 3 of 10 |
+| 22 to 46 claims | 0.472 | 0.475 | +0.004 | 7 of 10 |
+| 47 to 113 claims | 0.547 | 0.541 | -0.005 | 1 of 10 |
+| Over 113 claims | 0.806 | 0.804 | -0.002 | 0 of 10 |
+
+### Checks for mistakes
+
+These were one-off checks made after the result. None of them changed the test.
+
+| Question | Answer |
+| --- | --- |
+| Was sharing counted correctly? | Yes. A separate method gave the same count for every provider |
+| Was 3.3% down to one set of random shuffles? | No. Three new seeds together also gave 3.3% |
+| Does the shuffle test raise false alarms? | Rarely. On scrambled data it flagged 0.5% |
+| Could the model comparison see a useful measure? | Yes. A planted useful measure gained in 10 of 10 repeats, and a useless one in 3 of 10 |
+
+### What this does and does not show
+
+- Some unusual sharing is real: 3.3% against 0.5% by chance. It is mostly among the largest providers, where it is 11.9%. That breakdown was seen after the result, so it is an observation, not a reason to change the rule.
+- Four simple sharing measures with one simple model do not help find labelled providers. More complex graph patterns were not tested.
+- The labels may reflect billing more than connections. Nobody has documented how they were assigned.

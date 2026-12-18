@@ -94,7 +94,7 @@ The hours below are guesses at **your** time for running, reading, learning and 
   - Files: `src/fraudai/ranking/baseline.py`, `config/settings.yaml`, `tests/unit/test_baseline.py`
   - Depends on: 2.2
   - Done when: PR-AUC, ROC-AUC and the top-10% count are recorded, with their spread, overall and by size group
-- [ ] **2.5 Quick sharing test (1 h) [early S2, S3].** Calculate simple sharing measures in pandas on all the claims. Compare volume only with volume plus sharing, on the same splits.
+- [x] **2.5 Quick sharing test (1 h) [early S2, S3].** Calculate simple sharing measures in pandas on all the claims. Compare volume only with volume plus sharing, on the same splits.
   - Files: `src/fraudai/ranking/quick_sharing.py`, `tests/unit/test_quick_sharing.py`
   - Depends on: 2.3, 2.4
   - Done when: both results are recorded for each size group
