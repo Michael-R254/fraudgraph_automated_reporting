@@ -38,15 +38,23 @@ def claim_details(claims: pd.DataFrame) -> pd.DataFrame:
     return details.join(words)
 
 
-def predict(features: pd.DataFrame, answers: pd.Series, repeats: list) -> list[pd.Series]:
-    """One score per claim for each repeat, always from a model that never saw that claim."""
+def predict(
+    features: pd.DataFrame, answers: pd.Series, repeats: list, from_training=None
+) -> list[pd.Series]:
+    """One score per claim for each repeat, always from a model that never saw that claim.
+
+    from_training makes one more input from the training answers alone, for each practice test.
+    """
     scores = []
     for pairs in repeats:
         parts = []
         for train, test in pairs:
             model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
-            model.fit(features.loc[train], answers[train])
-            parts.append(pd.Series(model.predict_proba(features.loc[test])[:, 1], index=test))
+            inputs = features
+            if from_training:
+                inputs = features.assign(from_training=from_training(answers[train]))
+            model.fit(inputs.loc[train], answers[train])
+            parts.append(pd.Series(model.predict_proba(inputs.loc[test])[:, 1], index=test))
         scores.append(pd.concat(parts)[answers.index])
     return scores
 

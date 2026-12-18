@@ -66,6 +66,7 @@ Run these from the project folder.
 | Make or recheck the data (about 3 minutes) | `uv run python simulator/make_data.py` |
 | Load and check the claims | `uv run python -m fraudai.ingest.load` |
 | Score the baselines | `uv run python -m fraudai.ranking.baseline` |
+| Run the stage 2 connection test | `uv run python -m fraudai.ranking.quick_links` |
 | Start the databases | `docker compose up -d --wait` |
 | Stop them and keep the data | `docker compose down` |
 | Run all tests (databases must be running) | `uv run pytest` |

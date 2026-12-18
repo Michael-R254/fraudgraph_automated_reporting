@@ -23,6 +23,38 @@ From `uv run python -m fraudai.ranking.baseline`, on the development pair. All d
 - The simulator uses claim amount, `ClaimAgeOrig` and number of contracts to decide fraud, so this baseline may look better than it would on real claims.
 - Check for leaks: with the answers scrambled, claim details scored about the same as chance (PR-AUC 0.047 and 0.054).
 
+## Stage 2 test: do connections add anything beyond claim details? (task 2.4)
+
+**Result: yes where the effect was planted, and no where it was not. The approved rule says "continue".** The owner's decision is recorded in task 2.5.
+
+From `uv run python -m fraudai.ranking.quick_links`, on the development pair. All data is simulated. The measures were fixed first: see decision 29.
+
+| Dataset | Inputs | PR-AUC | ROC-AUC | Fraud found in the top 10% |
+| --- | --- | --- | --- | --- |
+| Network | Claim details | 0.172 (spread 0.024) | 0.804 (spread 0.022) | 36.0% (spread 4.3) |
+| Network | Adding connected claims | 0.203 (spread 0.033) | 0.821 (spread 0.021) | 40.3% (spread 5.3) |
+| Network | Adding confirmed share too | 0.331 (spread 0.047) | 0.870 (spread 0.017) | 52.7% (spread 5.0) |
+| No network | Claim details | 0.104 (spread 0.013) | 0.735 (spread 0.020) | 23.7% (spread 4.2) |
+| No network | Adding connected claims | 0.105 (spread 0.015) | 0.734 (spread 0.021) | 22.7% (spread 4.1) |
+| No network | Adding confirmed share too | 0.104 (spread 0.015) | 0.731 (spread 0.021) | 22.5% (spread 3.9) |
+
+| Part of the rule | Needed | Result |
+| --- | --- | --- |
+| Network: average PR-AUC gain, all three measures | At least 0.03 | **+0.159** |
+| Network: repeats with a gain | At least 8 of 10 | **10 of 10** |
+| No network: average gain, all three measures | Below 0.01 | **-0.001** |
+
+Without confirmed cases, the gain was +0.031 on the network dataset and +0.001 on the other.
+
+**Checks for mistakes.** A separate method gave the same connection counts and the same confirmed share. With scrambled answers, the gain was between -0.0004 and +0.0011. Two runs gave identical output.
+
+**What this does and does not show**
+
+- The measures closely match how the simulator plants its effect. This shows the method recovers a known pattern, not that it catches real fraud.
+- Most of the gain needs confirmed fraud cases. Here 80% of claims have a known answer. A real insurer would know far fewer, so its gain would probably be smaller.
+- The 10 repeats reuse the same claims, so 10 of 10 is not 10 separate pieces of evidence. The sealed final pair is the independent test.
+- There are no calendar dates, so connected claims may include later ones that an insurer would not yet have.
+
 # Healthcare study (finished)
 
 This was the first version of the project, on public healthcare claims. Its code is under the Git tag `healthcare-study`, and the commands below work only there. Labels applied to providers, not claims, and nobody has documented how they were assigned.
