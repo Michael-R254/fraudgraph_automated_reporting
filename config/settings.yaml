@@ -10,3 +10,8 @@ holdout_share: 0.2
 # The stage 2 decision rule depends on these two. Do not change them.
 cv_folds: 5
 cv_repeats: 10
+
+# Size groups by number of claims: up to 21, 22 to 46, 47 to 113, and over 113.
+# Worked out by find_size_groups() in ranking/baseline.py and fixed before any score
+# was seen. They are used in the main test, so do not change them.
+size_group_limits: [21, 46, 113]

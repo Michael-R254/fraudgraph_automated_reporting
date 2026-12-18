@@ -4,6 +4,7 @@ import yaml
 from fraudai.settings import load_settings
 
 GOOD = {"random_seed": 42, "holdout_share": 0.2, "cv_folds": 5, "cv_repeats": 10}
+GOOD["size_group_limits"] = [20, 50]
 
 
 def test_project_settings_load():
@@ -27,6 +28,8 @@ def test_good_settings_are_accepted(tmp_path):
         GOOD | {"random_seed": True},  # yes/no instead of a number
         GOOD | {"cv_folds": 1},  # nothing left to test on
         GOOD | {"cv_repeats": 0},  # no tests at all
+        GOOD | {"size_group_limits": [50, 20]},  # going down
+        GOOD | {"size_group_limits": 20},  # not a list
         {"random_seed": 42},  # some are missing
         GOOD | {"holdout_shar": 0.3},  # misspelt extra
         None,  # empty file

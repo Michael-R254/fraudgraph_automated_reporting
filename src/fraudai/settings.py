@@ -14,6 +14,7 @@ class Settings:
     holdout_share: float
     cv_folds: int
     cv_repeats: int
+    size_group_limits: tuple[int, ...]
 
     def __post_init__(self):
         # type() rather than isinstance(), because Python counts True as a whole number.
@@ -23,6 +24,12 @@ class Settings:
                 raise ValueError(f"{name} must be a whole number, {smallest} or more")
         if type(self.holdout_share) is not float or not 0 < self.holdout_share < 1:
             raise ValueError("holdout_share must be a decimal between 0 and 1")
+        limits = self.size_group_limits
+        if type(limits) is not list or any(type(n) is not int or n < 1 for n in limits):
+            raise ValueError("size_group_limits must be a list of whole numbers, 1 or more")
+        if limits != sorted(set(limits)):
+            raise ValueError("size_group_limits must go up, with no repeats")
+        object.__setattr__(self, "size_group_limits", tuple(limits))  # so it cannot be edited
 
 
 def load_settings(path: Path = ROOT / "config" / "settings.yaml") -> Settings:

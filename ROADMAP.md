@@ -90,7 +90,7 @@ The hours below are guesses at **your** time for running, reading, learning and 
   - Files: `src/fraudai/ingest/profile.py`, `docs/data-notes.md`
   - Depends on: 2.1
   - Done when: the results are written up in plain English
-- [ ] **2.4 Size groups and billing baseline (1 h).** Sort the non-held-out providers into five equal groups by claim count. Merge neighbouring groups until each has at least 30 labelled providers. Fix the groups, then score total reimbursement.
+- [x] **2.4 Size groups and billing baseline (1 h).** Sort the non-held-out providers into five equal groups by claim count. Merge neighbouring groups until each has at least 30 labelled providers. Fix the groups, then score total reimbursement.
   - Files: `src/fraudai/ranking/baseline.py`, `config/settings.yaml`, `tests/unit/test_baseline.py`
   - Depends on: 2.2
   - Done when: PR-AUC, ROC-AUC and the top-10% count are recorded, with their spread, overall and by size group

@@ -4,7 +4,7 @@ import pytest
 from fraudai.ranking.split import development_labels, folds, make_split, save_split
 from fraudai.settings import Settings
 
-SETTINGS = Settings(random_seed=42, holdout_share=0.2, cv_folds=5, cv_repeats=3)
+SETTINGS = Settings(42, 0.2, cv_folds=5, cv_repeats=3, size_group_limits=[])
 # 200 invented providers, 1 in 10 labelled.
 PROVIDERS = pd.Index([f"PRV{n:03}" for n in range(200)], name="Provider")
 LABELS = pd.Series([n % 10 == 0 for n in range(200)], index=PROVIDERS, name="PotentialFraud")
@@ -32,7 +32,7 @@ def test_split_cannot_be_replaced_by_a_different_one(folder):
     save_split(folder, SETTINGS)
     before = (folder / "split.csv").read_bytes()
     save_split(folder, SETTINGS)  # the same split again is fine
-    other = Settings(random_seed=43, holdout_share=0.2, cv_folds=5, cv_repeats=3)
+    other = Settings(43, 0.2, cv_folds=5, cv_repeats=3, size_group_limits=[])
     with pytest.raises(RuntimeError):
         save_split(folder, other)
     assert (folder / "split.csv").read_bytes() == before
