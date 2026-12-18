@@ -3,8 +3,25 @@
 - **Purpose:** rank simulated motor claims for human review. It does not decide that fraud occurred.
 - **Not for:** rejecting claims, live use, or judging real people.
 - **Data:** see [data-notes.md](data-notes.md).
-- **Method and motor results:** to be added from stage 2, including poor results.
+- **Method and motor results:** below, including poor results.
 - **Known limits:** the fraud is planted by a simulator, so results show whether the method works, not whether it catches real fraud.
+
+## Motor baselines (task 2.3)
+
+From `uv run python -m fraudai.ranking.baseline`, on the development pair. All data is simulated. The inputs and model were fixed first: see decision 28.
+
+| Dataset | Ranking | PR-AUC | By chance | ROC-AUC | Fraud found in the top 10% |
+| --- | --- | --- | --- | --- | --- |
+| Network (359 fraud) | Claim amount alone | 0.048 (spread 0.006) | 0.049 | 0.475 (spread 0.033) | 10.9% (spread 2.8) |
+| Network | Claim details | 0.172 (spread 0.024) | 0.049 | 0.804 (spread 0.022) | 36.0% (spread 4.3) |
+| No network (367 fraud) | Claim amount alone | 0.052 (spread 0.006) | 0.050 | 0.505 (spread 0.032) | 11.4% (spread 3.4) |
+| No network | Claim details | 0.104 (spread 0.013) | 0.050 | 0.735 (spread 0.020) | 23.7% (spread 4.2) |
+
+- Scores are averaged over 10 repeats. Spread is the standard deviation over 50 practice tests.
+- Claim amount alone is no better than chance.
+- Claim details do better on the network dataset. A likely reason is that the number of people and having a broker reveal part of the planted effect. This has not been tested.
+- The simulator uses claim amount, `ClaimAgeOrig` and number of contracts to decide fraud, so this baseline may look better than it would on real claims.
+- Check for leaks: with the answers scrambled, claim details scored about the same as chance (PR-AUC 0.047 and 0.054).
 
 # Healthcare study (finished)
 

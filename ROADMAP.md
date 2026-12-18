@@ -4,22 +4,21 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 18 December 2026, after task 2.2.
+Updated 18 December 2026, after task 2.3.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), and tasks 2.1 and 2.2.
-- **Next:** task 2.3, then 2.4 and 2.5.
-- **On GitHub:** everything up to the handover before task 2.2. The owner still needs to confirm that the GitHub checks passed for the motor version.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), and tasks 2.1 to 2.3.
+- **Next:** task 2.4, then 2.5.
+- **On GitHub:** everything up to task 2.2. The owner still needs to confirm that the GitHub checks passed for the motor version.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **To settle before any result is seen**
 
-- **Before 2.3:** which claim details go in the baseline. Age and gender stay out.
 - **Before 2.4:** the exact connection measures and model to compare. The decision rule itself is approved and fixed.
 
 **Things the next tasks must allow for**
 
 - A few policyholders share a name, so the loader identifies them by `IDPH`. Column notes are in `docs/data-notes.md`.
-- For timing, use `ClaimDate`, not `ClaimAgeOrig`. `NClaims` includes later claims, so decide in 2.3 whether it is fair to use.
+- For timing, use `ClaimDate`, not `ClaimAgeOrig`. `NClaims` includes later claims, so it is left out.
 - Practice tests must keep each `IDPH` in one group and keep the fraud balance even.
 - S1 must use answers from training claims only, and must leave out a training claim's own answer.
 - The simulator plants its effect through connections two steps away: claims that share a garage, broker, policyholder or other person.
@@ -75,7 +74,7 @@ The healthcare code is saved under the Git tag `healthcare-study`, then removed 
   - Files: `src/fraudai/ingest/load.py`, `tests/unit/test_load.py`, `tests/unit/test_labels_guard.py`
   - Depends on: 2.1
   - Done when: counts match the spec, and planted bad rows and answer columns are caught
-- [ ] **2.3 Practice tests and baseline (1 h).** Keep each policyholder's claims together. Score claim amount alone and claim details.
+- [x] **2.3 Practice tests and baseline (1 h).** Keep each policyholder's claims together. Score claim amount alone and claim details.
   - Files: `src/fraudai/ranking/split.py`, `src/fraudai/ranking/baseline.py`, tests
   - Depends on: 2.2
   - Done when: both baselines are recorded for both datasets, with their spread
