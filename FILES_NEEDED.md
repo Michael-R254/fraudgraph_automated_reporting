@@ -1,41 +1,14 @@
 # Files, accounts and keys needed
 
-Tick an item only after the file has been opened and checked, or the account or key has been shown to work.
+Tick an item only after it has been shown to work.
 Never put a password or key in this file or in chat. Keys go in `.env` only.
 
-## Needed for stages 1 and 2
+## Needed now
 
-- [x] **`.env` with two database passwords** (required, stage 1). Both logins tested in task 1.1
-  - Why: Neo4j and Postgres will not start without them.
-  - Where from: copy `.env.example`, then choose two different passwords.
-  - Save to: `.env` in the project folder.
-- [x] **Kaggle account** (no longer needed: the files have been downloaded)
-  - Why: Kaggle may ask you to sign in before downloading.
-  - Where from: https://www.kaggle.com
-  - Save to: nothing to save.
-- [x] **Training labels CSV** (required, stage 2)
-  - Why: lists which providers are labelled potentially fraudulent. Used only for training and evaluation.
-  - Where from: the [dataset page](https://www.kaggle.com/datasets/rohitrox/healthcare-provider-fraud-detection-analysis). The training file whose name mentions no beneficiary, inpatient or outpatient data.
-  - Save to: `data/labels/`
-- [x] **Training beneficiary CSV** (required, stage 2)
-  - Why: patient birth and death dates, and chronic conditions.
-  - Where from: same page.
-  - Save to: `data/raw/`
-- [x] **Training inpatient CSV** (required, stage 2)
-  - Why: hospital-stay claims.
-  - Where from: same page.
-  - Save to: `data/raw/`
-- [x] **Training outpatient CSV** (required, stage 2)
-  - Why: all other claims.
-  - Where from: same page.
-  - Save to: `data/raw/`
-- [x] **Dataset licence**: CC0: Public Domain (required, stage 2)
-  - Why: decides whether any sample data can be shared publicly.
-  - Where from: the licence shown on the same Kaggle page.
-  - Save to: recorded in `docs/data-notes.md`.
+- [x] **`.env` with two database passwords** (required). Both logins tested in stage 1
+- [x] **Motor data** (required). Made by `uv run python simulator/make_data.py`, so nothing to supply
 
-The four training files were checked on 18 December 2026. Results are in `docs/data-notes.md`.
-The dataset's test files are not needed, because they have no labels.
+The Kaggle healthcare files are no longer needed by the current version. Only the `healthcare-study` tag uses them.
 
 ## Needed later
 

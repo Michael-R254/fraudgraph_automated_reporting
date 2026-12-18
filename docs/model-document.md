@@ -1,13 +1,14 @@
 # Model document
 
-Starter page. Sections are filled in as each stage produces a result.
-
-- **Purpose:** rank healthcare providers for human review. It does not decide that fraud occurred.
+- **Purpose:** rank simulated motor claims for human review. It does not decide that fraud occurred.
 - **Not for:** rejecting claims, live use, or judging real people.
 - **Data:** see [data-notes.md](data-notes.md).
-- **Method:** to be written in stage 4.
-- **Results:** the baseline is below. More results follow in stages 2, 4 and 8, including poor ones.
-- **Known limits:** labels apply to providers, not claims, and nobody has documented how they were assigned.
+- **Method and motor results:** to be added from stage 2, including poor results.
+- **Known limits:** the fraud is planted by a simulator, so results show whether the method works, not whether it catches real fraud.
+
+# Healthcare study (finished)
+
+This was the first version of the project, on public healthcare claims. Its code is under the Git tag `healthcare-study`, and the commands below work only there. Labels applied to providers, not claims, and nobody has documented how they were assigned.
 
 ## Baseline: ranking by total reimbursement (task 2.4)
 

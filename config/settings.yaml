@@ -1,17 +1,14 @@
 # Settings the code must not hide. Change them here, never in code.
 
-# Fixes every random choice, so the same run gives the same result.
+# Fixes every random choice in our own code, so the same run gives the same result.
 random_seed: 42
 
-# Share of providers set aside and not opened until stage 8.
-holdout_share: 0.2
+# Which simulated data to use. The final pair stays sealed until stage 8.
+# Both were chosen only because the simulator ran correctly: see docs/data-notes.md.
+development_seed: 46
+final_seed: 49
 
-# Practice tests on the other providers: 5 groups, repeated 10 times.
+# Practice tests: 5 groups, repeated 10 times.
 # The stage 2 decision rule depends on these two. Do not change them.
 cv_folds: 5
 cv_repeats: 10
-
-# Size groups by number of claims: up to 21, 22 to 46, 47 to 113, and over 113.
-# Worked out by find_size_groups() in ranking/baseline.py and fixed before any score
-# was seen. They are used in the main test, so do not change them.
-size_group_limits: [21, 46, 113]

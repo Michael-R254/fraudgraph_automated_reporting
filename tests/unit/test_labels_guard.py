@@ -1,40 +1,34 @@
-"""Fraud labels may be used only by the split and evaluation code in fraudai/ranking/."""
+"""Fraud answers may be used only by training and evaluation code in fraudai/ranking/."""
 
 import re
 
 from fraudai.settings import ROOT
 
-LABELS = re.compile(r"PotentialFraud|\blabels?\b", re.IGNORECASE)
+ANSWERS = re.compile(
+    r"\b(Fraud|Criminal|ExpertJudgement|fraudScore|n[12]\.\w+|n[12]Size)\b|_answers|data/labels"
+)
 
 
-def files_mentioning_labels(source):
+def files_using_answers(source):
     return [
         path.relative_to(source).as_posix()
         for path in source.rglob("*.py")
         if path.relative_to(source).parts[0] != "ranking"
-        and LABELS.search(path.read_text(encoding="utf-8"))
+        and ANSWERS.search(path.read_text(encoding="utf-8"))
     ]
 
 
-def test_only_ranking_code_mentions_the_labels():
-    assert files_mentioning_labels(ROOT / "src" / "fraudai") == []
-
-
-def test_only_the_split_file_opens_the_labels():
-    """Everything else must use development_labels(), which hides the held-out providers."""
-    source = ROOT / "src" / "fraudai"
-    opens = re.compile(r"PotentialFraud|_read_labels|Train-")
-    found = [p.name for p in source.rglob("*.py") if opens.search(p.read_text(encoding="utf-8"))]
-    assert found == ["split.py"]
+def test_only_ranking_code_uses_the_answers():
+    assert files_using_answers(ROOT / "src" / "fraudai") == []
 
 
 def test_the_guard_notices_a_leak(tmp_path):
     for folder in ("signals", "ranking"):
         (tmp_path / folder).mkdir()
-        (tmp_path / folder / "x.py").write_text('read("data/labels/x.csv")', encoding="utf-8")
-    assert files_mentioning_labels(tmp_path) == ["signals/x.py"]
+        (tmp_path / folder / "x.py").write_text('claims["Fraud"]', encoding="utf-8")
+    assert files_using_answers(tmp_path) == ["signals/x.py"]
 
 
-def test_no_cypher_mentions_the_fraud_column():
+def test_no_cypher_uses_the_answers():
     for path in (ROOT / "cypher").rglob("*.cypher"):
-        assert "PotentialFraud" not in path.read_text(encoding="utf-8")
+        assert not ANSWERS.search(path.read_text(encoding="utf-8"))

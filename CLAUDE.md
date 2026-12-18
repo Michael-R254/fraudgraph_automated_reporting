@@ -1,6 +1,6 @@
 # Fraud graph project
 
-Ranks healthcare providers for fraud review and writes evidence-backed reports.
+Ranks simulated motor insurance claims for fraud review and writes evidence-backed reports.
 `SPEC.md` is the source of truth. `ROADMAP.md` (once written) tracks progress.
 
 ## How to work
@@ -27,7 +27,7 @@ When there is a real choice, give the options, the trade-off and your recommenda
 
 ## Rules that must never be broken
 
-- The system flags potential fraud. A person decides. Never write "fraudulent" or "guilty" about a provider or claim in a report.
+- The system flags potential fraud. A person decides. Never write "fraudulent" or "guilty" about a claim or person in a report.
 - Code computes every number, score and rank. The LLM only words facts from a locked evidence pack.
 - Every generated sentence cites an evidence ID. Reject uncited text, unknown IDs and changed numbers.
 - A report must still be produced if the LLM is unavailable.
@@ -39,11 +39,13 @@ When there is a real choice, give the options, the trade-off and your recommenda
 
 - Raw files go in `data/raw/` and the fraud labels go in `data/labels/`. Both are read-only and never committed. Check `.gitignore` before the first commit.
 - Never commit secrets. Use `.env`, and commit only `.env.example`.
-- `PotentialFraud` never enters Neo4j or any signal. It is used only for training and evaluation.
-- Set aside 20% of providers before exploring labels. Do not open that set until stage 8.
-- Split by provider, never by claim.
-- When sampling, choose whole providers and keep all their claims.
-- Leave missing physicians missing. Never create a shared "Missing" node.
+- The fraud answers never enter Neo4j: `Fraud`, `Criminal`, `ExpertJudgement`, `fraudScore`, and every `n1` and `n2` column. They are used only for training and evaluation.
+- One exception: signal S1 may use connected claims already confirmed as fraud, from training claims only. Never use a claim's own answer or any test claim's answer.
+- Seed 49 is the sealed final pair. Do not open its answers until stage 8.
+- Always report the network and no-network datasets together, and say the data is simulated.
+- Split by policyholder: keep all of a policyholder's claims in the same group.
+- Leave age and gender out of the ranking.
+- Leave missing brokers missing. Never create a shared "Missing" node.
 - Confirm real column names before writing loaders.
 
 ## Files and access
@@ -61,6 +63,7 @@ Run these from the project folder.
 | Job | Command |
 | --- | --- |
 | First-time setup | Copy `.env.example` to `.env`, set both passwords, then `uv sync` |
+| Make or recheck the data (about 3 minutes) | `uv run python simulator/make_data.py` |
 | Start the databases | `docker compose up -d --wait` |
 | Stop them and keep the data | `docker compose down` |
 | Run all tests (databases must be running) | `uv run pytest` |
