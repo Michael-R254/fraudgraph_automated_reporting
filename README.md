@@ -4,7 +4,7 @@ Ranks motor insurance claims for fraud review, shows the connections behind each
 
 **All the data is simulated.** A good result here shows that the method finds a pattern planted on purpose. It does not show that it catches real fraud.
 
-**Status:** stage 2 of 8. The databases, data and tests are in place. No fraud detection is built yet.
+**Status:** stage 2 of 8 is complete. In a quick test on simulated data, connections between claims improved the ranking where a network effect was planted and added nothing where it was not. See the [results](docs/model-document.md). The graph, signals and reports are not built yet.
 
 ## Why it starts with a negative result
 

@@ -25,7 +25,7 @@ From `uv run python -m fraudai.ranking.baseline`, on the development pair. All d
 
 ## Stage 2 test: do connections add anything beyond claim details? (task 2.4)
 
-**Result: yes where the effect was planted, and no where it was not. The approved rule says "continue".** The owner's decision is recorded in task 2.5.
+**Result: yes where the effect was planted, and no where it was not. The approved rule says "continue".** The owner decided to continue: see decision 30.
 
 From `uv run python -m fraudai.ranking.quick_links`, on the development pair. All data is simulated. The measures were fixed first: see decision 29.
 

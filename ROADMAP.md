@@ -4,11 +4,11 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 18 December 2026, after task 2.4.
+Updated 18 December 2026, at the end of stage 2.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), and tasks 2.1 to 2.4. The stage 2 rule says "continue".
-- **Next:** task 2.5, where the owner decides.
-- **On GitHub:** everything up to task 2.3. The owner still needs to confirm that the GitHub checks passed for the motor version.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), and stage 2. The owner decided to continue, as the stage 2 rule said.
+- **Next:** stage 3, starting with task 3.1.
+- **On GitHub:** everything up to task 2.4. The owner still needs to confirm that the GitHub checks passed for the motor version.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -18,7 +18,6 @@ Updated 18 December 2026, after task 2.4.
 - Practice tests must keep each `IDPH` in one group and keep the fraud balance even.
 - S1 must use answers from training claims only, and must leave out a training claim's own answer.
 - The simulator plants its effect through connections two steps away: claims that share a garage, broker, policyholder or other person.
-
 - The stage 2 model can learn "more connected claims" or "fewer" as riskier, not both. S2 in the spec looks for both, so revisit this in task 4.2.
 
 **How we work**
@@ -34,7 +33,7 @@ Target: 31 December 2026, at 2 hours a day. From 19 December that is 13 sessions
 | Stage | Hours | Running total | Sessions |
 | --- | --- | --- | --- |
 | 1. Set up the repository | Done | 0 | Done |
-| 2. Check the data and baseline **[MIN]** | 5 | 5 | 1 to 3 |
+| 2. Check the data and baseline **[MIN]** | Done (planned as 5) | 5 | Done |
 | 3. Build the graph **[MIN]** | 3 | 8 | 3 to 4 |
 | 4. Signals and ranking **[MIN]** | 4 | 12 | 5 to 6 |
 | 5. Lock the evidence **[MIN]** | 3 | 15 | 7 to 8 |
@@ -80,7 +79,7 @@ The healthcare code is saved under the Git tag `healthcare-study`, then removed 
   - Files: `src/fraudai/ranking/quick_links.py`, tests
   - Depends on: 2.3
   - Done when: both datasets have a result
-- [ ] **2.5 Decide (1 h).** Apply the rule and write the learning page, including the healthcare result.
+- [x] **2.5 Decide (1 h).** Apply the rule and write the learning page, including the healthcare result.
   - Files: `docs/decision-log.md`, `docs/learning/stage-2.md`
   - Depends on: 2.4
   - Done when: you have chosen what happens next
