@@ -64,6 +64,7 @@ Run these from the project folder.
 | --- | --- |
 | First-time setup | Copy `.env.example` to `.env`, set both passwords, then `uv sync` |
 | Make or recheck the data (about 3 minutes) | `uv run python simulator/make_data.py` |
+| Load and check the claims | `uv run python -m fraudai.ingest.load` |
 | Start the databases | `docker compose up -d --wait` |
 | Stop them and keep the data | `docker compose down` |
 | Run all tests (databases must be running) | `uv run pytest` |

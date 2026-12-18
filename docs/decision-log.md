@@ -30,3 +30,4 @@ Where an entry differs from `SPEC.md`, the entry here applies until the spec is 
 | 24 | 2026-12-18 | Leave age and gender out of the ranking | Flagging people for either is hard to justify. It costs some accuracy, because the simulator links age to fraud |
 | 25 | 2026-12-18 | Use a separate sealed pair (seed 49) instead of holding back 20% | Claims in one dataset are linked, so they cannot be cleanly separated |
 | 26 | 2026-12-18 | Run R only inside Docker, to make the data | The simulator is written in R. Its GPL-3 code is run but not copied into this repository |
+| 27 | 2026-12-18 | The loader refuses any file with a column it does not recognise, instead of looking for a list of answer columns | A list only catches the names we thought of. This also catches a renamed answer, unless it takes the name of a known column |

@@ -4,11 +4,11 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 18 December 2026, at the end of the first day.
+Updated 18 December 2026, after task 2.2.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), and task 2.1.
-- **Next:** task 2.2, then 2.3, 2.4 and 2.5.
-- **On GitHub:** everything up to and including this handover. The owner still needs to confirm that the GitHub checks passed for the motor version.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), and tasks 2.1 and 2.2.
+- **Next:** task 2.3, then 2.4 and 2.5.
+- **On GitHub:** everything up to the handover before task 2.2. The owner still needs to confirm that the GitHub checks passed for the motor version.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **To settle before any result is seen**
@@ -18,7 +18,8 @@ Updated 18 December 2026, at the end of the first day.
 
 **Things the next tasks must allow for**
 
-- Policyholder links use names, and a few people share one. Use `IDPH` from the claims file as the policyholder's identity. Column notes are in `docs/data-notes.md`.
+- A few policyholders share a name, so the loader identifies them by `IDPH`. Column notes are in `docs/data-notes.md`.
+- For timing, use `ClaimDate`, not `ClaimAgeOrig`. `NClaims` includes later claims, so decide in 2.3 whether it is fair to use.
 - Practice tests must keep each `IDPH` in one group and keep the fraud balance even.
 - S1 must use answers from training claims only, and must leave out a training claim's own answer.
 - The simulator plants its effect through connections two steps away: claims that share a garage, broker, policyholder or other person.
@@ -70,7 +71,7 @@ The healthcare code is saved under the Git tag `healthcare-study`, then removed 
   - Files: `SPEC.md`, `ROADMAP.md`, `CLAUDE.md`, `README.md`, `simulator/`
   - Depends on: approval of the motor plan
   - Done when: one command remakes both pairs, and the files match the trial ones
-- [ ] **2.2 Loader and answer guard (1 h) [F1].** Load claims and links, list rejected rows, and refuse any file that contains an answer column.
+- [x] **2.2 Loader and answer guard (1 h) [F1].** Load claims and links, list rejected rows, and refuse any file that contains an answer column.
   - Files: `src/fraudai/ingest/load.py`, `tests/unit/test_load.py`, `tests/unit/test_labels_guard.py`
   - Depends on: 2.1
   - Done when: counts match the spec, and planted bad rows and answer columns are caught

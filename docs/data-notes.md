@@ -25,18 +25,25 @@ In each pair, the claims and links files are identical for both datasets. Only t
 | Use | Columns |
 | --- | --- |
 | IDs | `ClaimID`, `IDPH` (policyholder), `ContractID` |
-| Claim | `ClaimAmountOrig`, `ClaimAgeOrig` (months from contract start to the incident), `ClaimDate` (years from contract start, not a calendar date), `Police`, `nPersons` |
+| Claim | `ClaimAmountOrig`, `ClaimAgeOrig` (see below), `ClaimDate` (years from contract start, not a calendar date), `Police`, `nPersons` |
 | Policy and car | `NrContractsPH`, `ExpPH`, `ExpPHContracts`, `Coverage`, `Fuel`, `BonusMalus`, `AgeCar`, `ValueCar`, `OrigValueCar`, `NClaims` |
 | Links | `Garage`, `Broker`, `Expert`, `Policyholder` (a name) |
-| Simulator's own checks | `Rule1`, `Rule2`, `Rule3`, `Investigated` |
+| Simulator's own checks, left out by the loader | `Rule1`, `Rule2`, `Rule3`, `Investigated` |
 | Left out of the ranking: age and gender | `AgePH`, `AgePHOrig`, `AgePHScaled`, `AgePHBin`, `GenderPH` |
 | Drop: simulator internals | `Lambda`, `RateNrContracts`, `nodeID` |
+| Drop: can be worked out again | `TimeSinceClaim` (`ExpPH` minus `ClaimDate`, never below 0) |
 | Drop: rescaled copies | `ClaimAmount`, `ClaimAge`, `ValueCarScaled`, `AgeCarScaled`, `AgeCarBin`, `BonusMalusBin` |
 
 - Only `Broker` (3,682 claims) and `Expert` (4,843) have blanks in the development pair. A blank expert mostly means a small claim.
 - Experts are not in the links file, because the simulator leaves them out of its network.
 - Garage and broker links match the claims file, and `nPersons` matches the number of person links.
 - `Rule1` and `Rule2` (large claims for the car) are true for only 12 and 21 claims, so S4 cannot rely on them alone. `Rule3` (another claim within a year) is true for 870.
+
+- **`ClaimAgeOrig` and `ClaimDate` disagree.** The simulator's guide describes both as time from the contract start to the incident, but its code draws them separately. In the first claim of the development pair they say 7 months and 3.4 years. Use `ClaimDate` for timing, such as S3. `ClaimAgeOrig` is the one the simulator uses to decide fraud.
+- **`NClaims` counts every claim on the policy, including later ones.** An insurer would not know that when a claim arrives.
+- `Rule1` is a policy's running claim total above twice the car's value. `Rule2` is 75% of the claim being more than the car's value. `Rule3` is a claim within a year of the previous one on the policy. `Investigated` means any of the three is true.
+
+**Loading result (task 2.2).** `uv run python -m fraudai.ingest.load` read every row of the development pair and rejected none. Rejected rows, if there are ever any, are listed with reasons in `data/processed/motor_rejected_rows.csv`. The loader replaces each policyholder's name with their `IDPH`.
 
 **Seeds tried.** Seeds were judged only on whether the simulator ran, never on fraud results. At this size, 42, 44 and 47 lost every broker, 45 and 48 failed with "Stuck in loop", and 46 and 49 worked. Seed 50 passed the first check but was not needed.
 
