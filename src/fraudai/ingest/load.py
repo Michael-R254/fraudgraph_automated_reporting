@@ -46,7 +46,7 @@ LINK_COLUMNS = ["ClaimID", "party_type", "party"]
 
 class Loaded(NamedTuple):
     claims: pd.DataFrame
-    links: pd.DataFrame  # a policyholder's party is their IDPH, not their name
+    links: pd.DataFrame  # people appear by ID or number, never by name
     rejected: pd.DataFrame  # source_file, line, ClaimID, reason
     rows_read: dict[str, int]  # file name -> rows, not counting the header
 
@@ -126,6 +126,11 @@ def load(dataset: str, folder: Path = MOTOR) -> Loaded:
     # Some policyholders share a name, so use their ID instead.
     is_policyholder = links["party_type"] == NAME
     links.loc[is_policyholder, "party"] = links["ClaimID"].map(by_id["IDPH"])
+    # Other people have only a name, so number them in name order and drop the names.
+    is_person = links["party_type"] == "Person"
+    names = sorted(links.loc[is_person, "party"].unique())
+    numbers = {name: f"Person {n:04}" for n, name in enumerate(names, start=1)}
+    links.loc[is_person, "party"] = links["party"].map(numbers)
 
     report = pd.DataFrame(rejected, columns=["source_file", "line", "ClaimID", "reason"])
     rows_read = {claims_file.name: claims_read, links_file.name: links_read}

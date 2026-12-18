@@ -117,6 +117,14 @@ def test_two_policyholders_with_one_name_stay_separate(make):
     assert "Policyholder" not in data.claims
 
 
+def test_people_are_numbered_the_same_way_whatever_the_row_order(make):
+    claims = [CLAIM, CLAIM | {"ClaimID": "C2"}]
+    links = [("C1", "Person", "Lee, Jo"), ("C1", "Person", "Ash, Di"), ("C2", "Person", "Lee, Jo")]
+    data = make(claims, links)
+    assert list(data.links["party"]) == ["Person 0002", "Person 0001", "Person 0002"]
+    assert list(make(claims, links[::-1]).links["party"]) == list(data.links["party"])[::-1]
+
+
 @pytest.mark.parametrize("column", ["AgePHOrig", "GenderPH", "Lambda"])
 def test_age_gender_and_simulator_settings_are_not_passed_on(make, column):
     data = make(claims=[CLAIM | {column: "1"}], extra_column=column)

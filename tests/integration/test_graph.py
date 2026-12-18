@@ -1,10 +1,12 @@
 """Needs Neo4j running. Every test undoes its own changes, so a loaded graph is left alone."""
 
+import pandas as pd
 import pytest
 from neo4j.exceptions import ConstraintError
 
 from fraudai.db import connect_neo4j
-from fraudai.graph.load import apply_constraints
+from fraudai.graph.load import apply_constraints, refuse_other_loads, write
+from fraudai.ingest.load import Loaded
 
 LABELS = ["Claim", "Policyholder", "Garage", "Broker", "Person"]
 TEST_ID = "only-used-by-tests"
@@ -54,3 +56,59 @@ def test_different_kinds_of_node_may_share_an_id(undone):
         undone.run(f"CREATE (:{label} {{id: $id}})", id=TEST_ID).consume()
     found = undone.run("MATCH (n {id: $id}) RETURN count(n) AS n", id=TEST_ID).single()["n"]
     assert found == len(LABELS)
+
+
+def small_load():
+    """T1 and T2 share a garage and a policyholder. Only T1 has a broker and another person."""
+    claims = pd.DataFrame({"ClaimID": ["T1", "T2"], "Police": ["Yes", "No"]}).assign(
+        ContractID="T", ClaimAmountOrig=100.0, ClaimDate=1.5, ValueCar=900.0, source_file="claims"
+    )
+    links = pd.DataFrame(
+        [
+            *[("T1", "Garage", "TG"), ("T2", "Garage", "TG")],
+            *[("T1", "Policyholder", "TH"), ("T2", "Policyholder", "TH")],
+            *[("T1", "Broker", "TB"), ("T1", "Person", "TP")],
+        ],
+        columns=["ClaimID", "party_type", "party"],
+    ).assign(source_file="links")
+    return Loaded(claims, links, None, {})
+
+
+def contents(transaction):
+    nodes = transaction.run(
+        "MATCH (n {load_id: $id}) RETURN labels(n)[0] AS kind, n.id AS id, n.source_file AS file",
+        id=TEST_ID,
+    ).values()
+    links = transaction.run(
+        "MATCH (a)-[r {load_id: $id}]->(b) RETURN a.id, type(r), b.id, r.source_file", id=TEST_ID
+    ).values()
+    return sorted(nodes), sorted(links)
+
+
+def test_a_small_load_matches_a_hand_worked_example_and_loading_twice_changes_nothing(undone):
+    write(undone, small_load(), TEST_ID)
+    nodes, links = contents(undone)
+    assert nodes == [
+        ["Broker", "TB", "links"],
+        ["Claim", "T1", "claims"],
+        ["Claim", "T2", "claims"],
+        ["Garage", "TG", "links"],
+        ["Person", "TP", "links"],
+        ["Policyholder", "TH", "links"],
+    ]
+    assert links == [
+        ["T1", "ARRANGED_BY", "TB", "links"],
+        ["T1", "INVOLVES", "TP", "links"],
+        ["T1", "REPAIRED_AT", "TG", "links"],
+        ["T2", "REPAIRED_AT", "TG", "links"],
+        ["TH", "MADE", "T1", "links"],
+        ["TH", "MADE", "T2", "links"],
+    ]
+    write(undone, small_load(), TEST_ID)
+    assert contents(undone) == (nodes, links)
+
+
+def test_different_data_is_refused(undone):
+    undone.run("CREATE (:Claim {id: $id, load_id: 'another load'})", id=TEST_ID).consume()
+    with pytest.raises(RuntimeError, match="from other data"):
+        refuse_other_loads(undone, TEST_ID)
