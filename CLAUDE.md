@@ -70,6 +70,7 @@ Run these from the project folder.
 | Start the databases | `docker compose up -d --wait` |
 | Load the graph (databases must be running) | `uv run python -m fraudai.graph.load` |
 | Check the graph against the files | `uv run python -m fraudai.graph.checks` |
+| Compare the rankings and write the review list (databases must be running) | `uv run python -m fraudai.ranking.compare` |
 | Stop them and keep the data | `docker compose down` |
 | Run all tests (databases must be running) | `uv run pytest` |
 | Run only the fast tests | `uv run pytest tests/unit` |

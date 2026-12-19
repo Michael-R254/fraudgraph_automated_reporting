@@ -55,6 +55,44 @@ Without confirmed cases, the gain was +0.031 on the network dataset and +0.001 o
 - The 10 repeats reuse the same claims, so 10 of 10 is not 10 separate pieces of evidence. The sealed final pair is the independent test.
 - There are no calendar dates, so connected claims may include later ones that an insurer would not yet have.
 
+## Stage 4: four rankings compared (task 4.4)
+
+**Result: connections helped where the effect was planted, and did not where it was not.** Most of the gain came from confirmed cases (S1).
+
+From `uv run python -m fraudai.ranking.compare`, on the development pair. All data is simulated. The inputs were fixed first: see decision 37.
+
+| Dataset | Ranking | PR-AUC | ROC-AUC | Fraud found in the top 10% |
+| --- | --- | --- | --- | --- |
+| Network | 1. Claim amount | 0.048 (spread 0.006) | 0.475 (spread 0.033) | 10.9% (spread 2.8) |
+| Network | 2. Claim details, with the S3 and S4 facts | 0.172 (spread 0.024) | 0.804 (spread 0.022) | 36.0% (spread 4.3) |
+| Network | 3. Adding S2 | 0.195 (spread 0.031) | 0.820 (spread 0.021) | 39.2% (spread 5.1) |
+| Network | 4. Adding S2 and S1 | 0.326 (spread 0.046) | 0.869 (spread 0.017) | 51.8% (spread 5.1) |
+| No network | 1. Claim amount | 0.052 (spread 0.006) | 0.505 (spread 0.032) | 11.4% (spread 3.4) |
+| No network | 2. Claim details, with the S3 and S4 facts | 0.104 (spread 0.013) | 0.735 (spread 0.020) | 23.7% (spread 4.2) |
+| No network | 3. Adding S2 | 0.104 (spread 0.015) | 0.734 (spread 0.021) | 22.6% (spread 4.0) |
+| No network | 4. Adding S2 and S1 | 0.103 (spread 0.015) | 0.731 (spread 0.021) | 22.3% (spread 4.0) |
+
+| PR-AUC gain over ranking 2 | Network | No network |
+| --- | --- | --- |
+| Ranking 3 | +0.024, better in 10 of 10 repeats | -0.0002, better in 4 of 10 |
+| Ranking 4 | **+0.154, better in 10 of 10** | **-0.001, better in 2 of 10** |
+
+Ranking 4 meets the stage 2 rule. This is not a fresh test, because stage 2 results on the same data had already been seen.
+
+**The new S2 inputs did not beat the simpler stage 2 counts.** Splitting connections into above and below usual gave 0.195, against 0.203 for plain counts. With S1 added, it was 0.326 against 0.331. We kept the agreed inputs instead of switching after seeing the result.
+
+**The review list.** One practice group plays the part of newly arrived claims, and the top 10% go to a person.
+
+| | Network | No network |
+| --- | --- | --- |
+| New claims, and how many go to a person | 1,465, then 147 | 1,464, then 147 |
+| Fraud cases on the list | 40 of 72 | 18 of 74 |
+| Claims on the list with no signal flagged | 92 | 132 |
+
+Many listed claims have no signal flagged, because the ranking also uses claim details. In the model for this practice group, the number of contracts a policyholder has carries the most weight, and more contracts means a lower score. Reports must give these reasons too.
+
+**Checks for mistakes.** With scrambled answers, every ranking scored between 0.047 and 0.052, about the same as chance. Two runs gave identical files.
+
 # Healthcare study (finished)
 
 This was the first version of the project, on public healthcare claims. Its code is under the Git tag `healthcare-study`, and the commands below work only there. Labels applied to providers, not claims, and nobody has documented how they were assigned.

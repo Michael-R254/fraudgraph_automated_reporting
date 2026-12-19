@@ -28,3 +28,6 @@ s2_fewest_similar: 30
 # S4 flags a claim for at least this share of the car's value. See decision 36.
 s3_years: 1
 s4_share_of_value: 0.5
+
+# The share of newly arrived claims, highest score first, that goes to a person. See decision 37.
+review_share: 0.1

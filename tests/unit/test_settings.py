@@ -15,6 +15,7 @@ GOOD = {
     "s2_fewest_similar": 30,
     "s3_years": 1,
     "s4_share_of_value": 0.5,
+    "review_share": 0.1,
 }
 
 

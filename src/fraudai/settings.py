@@ -21,6 +21,7 @@ class Settings:
     s2_fewest_similar: int
     s3_years: int
     s4_share_of_value: float
+    review_share: float
 
     def __post_init__(self):
         # type() rather than isinstance(), because Python counts True as a whole number.
@@ -38,7 +39,7 @@ class Settings:
             value = getattr(self, name)
             if type(value) is not int or value < smallest:
                 raise ValueError(f"{name} must be a whole number, {smallest} or more")
-        for name, above in (("s2_times_fewer", 1), ("s4_share_of_value", 0)):
+        for name, above in (("s2_times_fewer", 1), ("s4_share_of_value", 0), ("review_share", 0)):
             value = getattr(self, name)
             if type(value) not in (int, float) or not above < value < float("inf"):
                 raise ValueError(f"{name} must be a number above {above}")
