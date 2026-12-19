@@ -4,11 +4,11 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 19 December 2026, after task 4.4.
+Updated 19 December 2026, after task 5.1.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stage 3 and stage 4.
-- **Next:** stage 5, starting with task 5.1.
-- **On GitHub:** everything up to the end of task 4.3. The owner still needs to confirm that the GitHub checks passed for the motor version.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 and 4, and task 5.1.
+- **Next:** task 5.2, which saves the packs and finishes stage 5.
+- **On GitHub:** everything up to the end of stage 4. The owner still needs to confirm that the GitHub checks passed for the motor version.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -19,7 +19,7 @@ Updated 19 December 2026, after task 4.4.
 - Practice tests must keep each `IDPH` in one group and keep the fraud balance even.
 - S1 must use answers from training claims only, and must leave out a training claim's own answer.
 - The simulator plants its effect through connections two steps away: claims that share a garage, broker, policyholder or other person.
-- Most claims on the review list have no signal flagged, because the ranking also uses claim details. Evidence packs (task 5.1) must also hold the model's main reasons.
+- Most claims on the review list have no signal flagged, because the ranking also uses claim details. Evidence packs also hold the model's main reasons, and the reports must show them.
 
 **How we work**
 
@@ -143,7 +143,7 @@ Paths starting `signals/` and `ranking/` are inside `src/fraudai/`.
 **Goal:** freeze the facts behind each flag.
 **You can demonstrate:** recreating an old flag exactly.
 
-- [ ] **5.1 Evidence-pack format and lock (2 h) [F5].** Files: `evidence/pack.py`. Depends on: stage 4. Done when: a change creates version 2 and leaves version 1 alone.
+- [x] **5.1 Evidence-pack format and lock (2 h) [F5].** Files: `evidence/pack.py`. Depends on: stage 4. Done when: a change creates version 2 and leaves version 1 alone.
 - [ ] **5.2 Store packs and runs (1 h) [F10].** Files: `audit/store.py`, `audit/schema.sql`, `docs/learning/stage-5.md`. Depends on: 5.1. Done when: a past flag is rebuilt from the log.
 
 **Pass/fail check:** `uv run pytest tests/integration/test_reproduce.py` rebuilds one stored pack exactly.

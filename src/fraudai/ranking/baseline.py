@@ -38,6 +38,12 @@ def claim_details(claims: pd.DataFrame) -> pd.DataFrame:
     return details.join(words)
 
 
+def fit(inputs: pd.DataFrame, answers: pd.Series):
+    """Learn a weight for each input. Inputs are first put on the same scale."""
+    model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+    return model.fit(inputs, answers)
+
+
 def predict(
     features: pd.DataFrame, answers: pd.Series, repeats: list, from_training=None
 ) -> list[pd.Series]:
@@ -49,11 +55,10 @@ def predict(
     for pairs in repeats:
         parts = []
         for train, test in pairs:
-            model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
             inputs = features
             if from_training:
                 inputs = features.assign(from_training=from_training(answers[train]))
-            model.fit(inputs.loc[train], answers[train])
+            model = fit(inputs.loc[train], answers[train])
             parts.append(pd.Series(model.predict_proba(inputs.loc[test])[:, 1], index=test))
         scores.append(pd.concat(parts)[answers.index])
     return scores

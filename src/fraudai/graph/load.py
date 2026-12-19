@@ -57,12 +57,17 @@ def write(transaction: neo4j.Transaction, data: Loaded, load_id: str) -> None:
         run(name, data.links[data.links["party_type"] == kind], ["ClaimID", "party"])
 
 
+def fingerprint(data: Loaded) -> str:
+    """Always the same for the same two files."""
+    files = b"".join((MOTOR / name).read_bytes() for name in data.rows_read)
+    return hashlib.sha256(files).hexdigest()[:12]
+
+
 def development_data() -> tuple[Loaded, str]:
     """The claims and links, and a load_id that is always the same for the same files."""
     # Both datasets in a pair have the same claims and links, so one graph serves both.
     data = load(f"{load_settings().development_seed}_network")
-    files = b"".join((MOTOR / name).read_bytes() for name in data.rows_read)
-    return data, hashlib.sha256(files).hexdigest()[:12]
+    return data, fingerprint(data)
 
 
 def main() -> None:

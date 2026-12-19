@@ -4,7 +4,7 @@ No fraud answers are used. It describes a claim's surroundings, not the person w
 """
 
 from collections import defaultdict
-from statistics import mean, median
+from statistics import median
 
 import neo4j
 
@@ -41,7 +41,8 @@ def judge(
     if min(len(similar_totals), len(similar_people)) < fewest_similar:
         reason = f"There are fewer than {fewest_similar} similar claims to compare with."
         return Finding(COULD_NOT_CHECK, None, reason, evidence)
-    usual_total, usual_people = median(similar_totals), mean(similar_people)
+    usual_total = median(similar_totals)
+    usual_people = sum(similar_people) / len(similar_people)
     evidence |= {"usual_total": usual_total, "usual_through_people": usual_people}
     if usual_total == 0:
         reason = "Similar claims usually have no connections, so there is nothing to compare with."
