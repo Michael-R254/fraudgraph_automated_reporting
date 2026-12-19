@@ -68,6 +68,11 @@ def test_code_changes_are_noticed(tmp_path):
     git("commit", "-am", "only notes")
     assert not code_differs(commit, tmp_path)  # a new commit, but the same code
 
+    reports = tmp_path / "src/fraudai/reports"
+    reports.mkdir(parents=True)
+    (reports / "page.py").write_text("new\n")
+    assert not code_differs(commit, tmp_path)  # reports cannot change a pack
+
     (tmp_path / "src/b.py").write_text("new\n")
     assert code_differs(commit, tmp_path)  # a new file Git does not know about
     (tmp_path / "src/b.py").unlink()

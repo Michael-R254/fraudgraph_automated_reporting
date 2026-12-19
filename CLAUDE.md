@@ -74,6 +74,7 @@ Run these from the project folder.
 | Build the evidence packs and show one (databases must be running) | `uv run python -m fraudai.evidence.pack` |
 | Save a run and its packs, permanently (databases must be running) | `uv run python -m fraudai.audit.store` |
 | Rebuild an old flag to check it | `uv run python -m fraudai.audit.store RUN DATASET/CLAIM` |
+| Make an investigator report from a saved pack | `uv run python -m fraudai.reports.render RUN DATASET/CLAIM` |
 | Stop them and keep the data | `docker compose down` |
 | Run all tests (databases must be running) | `uv run pytest` |
 | Run only the fast tests | `uv run pytest tests/unit` |

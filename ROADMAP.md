@@ -4,11 +4,15 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 19 December 2026, after task 5.2.
+Updated 19 December 2026, after task 6.1.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), and stages 3 to 5.
-- **Next:** stage 6, starting with task 6.1.
-- **On GitHub:** everything up to the end of task 5.1. The owner still needs to confirm that the GitHub checks passed for the motor version.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 5, and task 6.1.
+- **Next, in this order:**
+  1. Push the task 6.1 commit, if GitHub does not have it yet and the owner approves.
+  2. Save a new permanent run with `uv run python -m fraudai.audit.store`, once the owner approves. Do it after the commit, or the run is marked as impossible to rebuild.
+  3. Propose the design for task 8.1, the README and demo. It is the last piece of the smallest version.
+  4. Then tasks 6.2 to 6.4. Task 6.4 needs the owner's LLM provider, monthly limit and key.
+- **On GitHub:** everything up to the end of stage 5. The owner still needs to confirm that the GitHub checks passed for the motor version.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -20,6 +24,8 @@ Updated 19 December 2026, after task 5.2.
 - S1 must use answers from training claims only, and must leave out a training claim's own answer.
 - The simulator plants its effect through connections two steps away: claims that share a garage, broker, policyholder or other person.
 - Most claims on the review list have no signal flagged, because the ranking also uses claim details. Evidence packs also hold the model's main reasons, and the reports must show them.
+- Runs 1 and 2 are saved in Postgres from commit `4b624b9`. Installing Jinja2 changed `uv.lock`, so they can only be rebuilt from that commit.
+- The investigator report suggests only one check when no signal is flagged, which is most claims. Some reasons also read oddly, such as more connections lowering a score. Ask about both in the reader test (task 8.4).
 
 **How we work**
 
@@ -38,7 +44,7 @@ Target: 31 December 2026, at 2 hours a day. From 19 December that is 13 sessions
 | 3. Build the graph **[MIN]** | Done (planned as 3) | 8 | Done |
 | 4. Signals and ranking **[MIN]** | Done (planned as 4) | 12 | Done |
 | 5. Lock the evidence **[MIN]** | Done (planned as 3) | 15 | Done |
-| 6, first part: investigator report without an LLM **[MIN]** | 2 | 17 | 8 to 9 |
+| 6, first part: investigator report without an LLM **[MIN]** | Done (planned as 2) | 17 | Done |
 | 8, one task brought forward: README and demo **[MIN]** | 1 | 18 | 9 |
 | **Smallest version to show an employer** | **18** | | **9 sessions** |
 | Rest of 6: other reports, checks, LLM | 4 | 22 | 10 to 11 |
@@ -157,7 +163,7 @@ Paths starting `signals/` and `ranking/` are inside `src/fraudai/`.
 **Goal:** turn one pack into three reports without letting wording change a fact.
 **You can demonstrate:** planting a false sentence and watching it be blocked.
 
-- [ ] **6.1 Investigator report without an LLM (2 h) [MIN] [F6, F8].** Files: `templates/investigator.html`, `reports/render.py`. Depends on: stage 5. Done when: it shows reasons, connections, innocent explanations, gaps and "summary unavailable".
+- [x] **6.1 Investigator report without an LLM (2 h) [MIN] [F6, F8].** Files: `templates/investigator.html`, `reports/render.py`. Depends on: stage 5. Done when: it shows reasons, connections, innocent explanations, gaps and "summary unavailable".
 - [ ] **6.2 Handler and auditor reports (1 h) [F6].** Files: `templates/handler.html`, `templates/auditor.html`. Depends on: 6.1. Done when: shared figures match.
 - [ ] **6.3 Wording checker (2 h) [F7].** Files: `reports/check.py`. Depends on: 6.1. Done when: every planted error is blocked.
 - [ ] **6.4 Add the LLM (1 h) [F7, F8].** Files: `reports/llm.py`, `docs/learning/stage-6.md`. Depends on: 6.3, and your provider, limit and key. Done when: switching it off still gives a report.

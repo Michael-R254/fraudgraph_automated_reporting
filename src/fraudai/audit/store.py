@@ -24,7 +24,8 @@ from fraudai.settings import ROOT, Settings, load_settings
 from fraudai.signals import COULD_NOT_CHECK
 
 SAME, DIFFERENT = "same", "different"
-CODE = ["src", "cypher", "uv.lock"]  # everything that can change a result, apart from settings
+# Everything that can change a pack, apart from settings. Reports only show packs.
+CODE = ["src", ":(exclude)src/fraudai/reports", "cypher", "uv.lock"]
 
 
 def _git(*arguments: str, folder: Path) -> subprocess.CompletedProcess:
