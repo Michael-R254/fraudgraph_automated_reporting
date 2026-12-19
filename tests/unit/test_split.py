@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from fraudai.ranking.split import folds, read_answers
+from fraudai.ranking.split import answers_fingerprint, folds, read_answers
 from fraudai.settings import load_settings
 
 SETTINGS = load_settings()
@@ -31,6 +31,8 @@ def test_folds_repeat_exactly_whatever_the_row_order_and_differ_between_repeats(
 def test_the_final_pair_stays_sealed(tmp_path):
     with pytest.raises(PermissionError, match="sealed"):
         read_answers(SETTINGS.final_seed, "network", IDS, SETTINGS, tmp_path)
+    with pytest.raises(PermissionError, match="sealed"):
+        answers_fingerprint(SETTINGS.final_seed, "network", SETTINGS, tmp_path)
 
 
 @pytest.mark.parametrize(

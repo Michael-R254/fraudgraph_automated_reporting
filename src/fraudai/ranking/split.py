@@ -3,6 +3,7 @@
 This is the only file that opens the fraud answers. It refuses to open the sealed final pair.
 """
 
+import hashlib
 from pathlib import Path
 
 import pandas as pd
@@ -13,13 +14,22 @@ from fraudai.settings import ROOT, Settings
 ANSWERS = ROOT / "data" / "labels" / "motor"
 
 
+def _answers_file(seed: int, kind: str, settings: Settings, folder: Path) -> Path:
+    if seed != settings.development_seed:
+        raise PermissionError(f"seed {seed} is not the development pair. Its answers stay sealed")
+    return folder / f"{seed}_{kind}_answers.csv"
+
+
+def answers_fingerprint(seed: int, kind: str, settings: Settings, folder: Path = ANSWERS) -> str:
+    """A short code that changes if the answers file does. It does not reveal any answer."""
+    return hashlib.sha256(_answers_file(seed, kind, settings, folder).read_bytes()).hexdigest()
+
+
 def read_answers(
     seed: int, kind: str, claim_ids: pd.Series, settings: Settings, folder: Path = ANSWERS
 ) -> pd.Series:
     """True means fraud in the simulated data. One answer per claim, in ClaimID order."""
-    if seed != settings.development_seed:
-        raise PermissionError(f"seed {seed} is not the development pair. Its answers stay sealed")
-    path = folder / f"{seed}_{kind}_answers.csv"
+    path = _answers_file(seed, kind, settings, folder)
     table = pd.read_csv(path, usecols=["ClaimID", "Fraud"], dtype=str)
     answers = table.set_index("ClaimID")["Fraud"].sort_index()
     if not answers.index.is_unique or set(answers.index) != set(claim_ids):

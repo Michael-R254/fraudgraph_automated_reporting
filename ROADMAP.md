@@ -4,11 +4,11 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 19 December 2026, after task 5.1.
+Updated 19 December 2026, after task 5.2.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 and 4, and task 5.1.
-- **Next:** task 5.2, which saves the packs and finishes stage 5.
-- **On GitHub:** everything up to the end of stage 4. The owner still needs to confirm that the GitHub checks passed for the motor version.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), and stages 3 to 5.
+- **Next:** stage 6, starting with task 6.1.
+- **On GitHub:** everything up to the end of task 5.1. The owner still needs to confirm that the GitHub checks passed for the motor version.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -37,7 +37,7 @@ Target: 31 December 2026, at 2 hours a day. From 19 December that is 13 sessions
 | 2. Check the data and baseline **[MIN]** | Done (planned as 5) | 5 | Done |
 | 3. Build the graph **[MIN]** | Done (planned as 3) | 8 | Done |
 | 4. Signals and ranking **[MIN]** | Done (planned as 4) | 12 | Done |
-| 5. Lock the evidence **[MIN]** | 3 | 15 | 7 to 8 |
+| 5. Lock the evidence **[MIN]** | Done (planned as 3) | 15 | Done |
 | 6, first part: investigator report without an LLM **[MIN]** | 2 | 17 | 8 to 9 |
 | 8, one task brought forward: README and demo **[MIN]** | 1 | 18 | 9 |
 | **Smallest version to show an employer** | **18** | | **9 sessions** |
@@ -144,7 +144,7 @@ Paths starting `signals/` and `ranking/` are inside `src/fraudai/`.
 **You can demonstrate:** recreating an old flag exactly.
 
 - [x] **5.1 Evidence-pack format and lock (2 h) [F5].** Files: `evidence/pack.py`. Depends on: stage 4. Done when: a change creates version 2 and leaves version 1 alone.
-- [ ] **5.2 Store packs and runs (1 h) [F10].** Files: `audit/store.py`, `audit/schema.sql`, `docs/learning/stage-5.md`. Depends on: 5.1. Done when: a past flag is rebuilt from the log.
+- [x] **5.2 Store packs and runs (1 h) [F10].** Files: `audit/store.py`, `audit/schema.sql`, `docs/learning/stage-5.md`. Depends on: 5.1. Done when: a past flag is rebuilt from the log.
 
 **Pass/fail check:** `uv run pytest tests/integration/test_reproduce.py` rebuilds one stored pack exactly.
 
