@@ -15,6 +15,7 @@ class Settings:
     final_seed: int
     cv_folds: int
     cv_repeats: int
+    s1_times_usual: int
 
     def __post_init__(self):
         # type() rather than isinstance(), because Python counts True as a whole number.
@@ -24,6 +25,7 @@ class Settings:
             ("final_seed", 0),
             ("cv_folds", 2),
             ("cv_repeats", 1),
+            ("s1_times_usual", 1),
         ):
             value = getattr(self, name)
             if type(value) is not int or value < smallest:

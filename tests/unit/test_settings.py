@@ -9,6 +9,7 @@ GOOD = {
     "final_seed": 2,
     "cv_folds": 5,
     "cv_repeats": 10,
+    "s1_times_usual": 3,
 }
 
 

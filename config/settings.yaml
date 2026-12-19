@@ -12,3 +12,7 @@ final_seed: 49
 # The stage 2 decision rule depends on these two. Do not change them.
 cv_folds: 5
 cv_repeats: 10
+
+# S1 flags a claim when the confirmed share of its connected claims is at least this many times
+# the usual rate. It changes the wording only, not the ranking. See decision 33.
+s1_times_usual: 3
