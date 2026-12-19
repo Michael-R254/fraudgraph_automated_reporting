@@ -125,6 +125,15 @@ def test_people_are_numbered_the_same_way_whatever_the_row_order(make):
     assert list(make(claims, links[::-1]).links["party"]) == list(data.links["party"])[::-1]
 
 
+@pytest.mark.parametrize("kind", ["Garage", "Broker"])
+def test_named_garages_and_brokers_get_codes_in_both_tables(make, kind):
+    parties = [f"{kind} 1", "Happycar", "Auto Otto", "Happycar"]
+    claims = [CLAIM | {"ClaimID": f"C{n}", kind: party} for n, party in enumerate(parties)]
+    data = make(claims, [(f"C{n}", kind, party) for n, party in enumerate(parties)])
+    expected = [f"{kind} 1", f"{kind} N02", f"{kind} N01", f"{kind} N02"]
+    assert list(data.claims[kind]) == list(data.links["party"]) == expected
+
+
 @pytest.mark.parametrize("column", ["AgePHOrig", "GenderPH", "Lambda"])
 def test_age_gender_and_simulator_settings_are_not_passed_on(make, column):
     data = make(claims=[CLAIM | {column: "1"}], extra_column=column)
@@ -138,5 +147,10 @@ def test_real_counts_match_the_spec(seed, claims, links):
     network, no_network = load(f"{seed}_network"), load(f"{seed}_no_network")
     assert (len(network.claims), len(network.links)) == (claims, links)
     assert network.rejected.empty
+    coded = r"\d+|(Person|Garage|Broker) N?\d+"
+    assert network.links["party"].str.fullmatch(coded).all()
+    for kind, total in (("Garage", 300), ("Broker", 100)):
+        assert network.claims[kind].dropna().str.fullmatch(coded).all()
+        assert network.claims[kind].nunique() == total  # no two were joined
     for a, b in ((network.claims, no_network.claims), (network.links, no_network.links)):
         pd.testing.assert_frame_equal(a.drop(columns="source_file"), b.drop(columns="source_file"))

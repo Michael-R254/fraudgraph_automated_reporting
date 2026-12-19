@@ -43,7 +43,7 @@ In each pair, the claims and links files are identical for both datasets. Only t
 - **`NClaims` counts every claim on the policy, including later ones.** An insurer would not know that when a claim arrives.
 - `Rule1` is a policy's running claim total above twice the car's value. `Rule2` is 75% of the claim being more than the car's value. `Rule3` is a claim within a year of the previous one on the policy. `Investigated` means any of the three is true.
 
-**Loading result (task 2.2).** `uv run python -m fraudai.ingest.load` read every row of the development pair and rejected none. Rejected rows, if there are ever any, are listed with reasons in `data/processed/motor_rejected_rows.csv`. The loader replaces each policyholder's name with their `IDPH`, and numbers other people in name order, such as `Person 0001`.
+**Loading result (task 2.2).** `uv run python -m fraudai.ingest.load` read every row of the development pair and rejected none. Rejected rows, if there are ever any, are listed with reasons in `data/processed/motor_rejected_rows.csv`. The loader replaces each policyholder's name with their `IDPH`, and numbers other people in name order, such as `Person 0001`. Most garages and brokers are already numbered. The 22 garages and 8 brokers with invented names get codes in name order, such as `Garage N01`.
 
 **Seeds tried.** Seeds were judged only on whether the simulator ran, never on fraud results. At this size, 42, 44 and 47 lost every broker, 45 and 48 failed with "Stuck in loop", and 46 and 49 worked. Seed 50 passed the first check but was not needed.
 

@@ -6,6 +6,7 @@ Run it:  uv run python -m fraudai.ingest.load
 """
 
 import csv
+import re
 from pathlib import Path
 from typing import NamedTuple
 
@@ -46,7 +47,7 @@ LINK_COLUMNS = ["ClaimID", "party_type", "party"]
 
 class Loaded(NamedTuple):
     claims: pd.DataFrame
-    links: pd.DataFrame  # people appear by ID or number, never by name
+    links: pd.DataFrame  # everyone and every business appears by ID or number, never by name
     rejected: pd.DataFrame  # source_file, line, ClaimID, reason
     rows_read: dict[str, int]  # file name -> rows, not counting the header
 
@@ -131,6 +132,14 @@ def load(dataset: str, folder: Path = MOTOR) -> Loaded:
     names = sorted(links.loc[is_person, "party"].unique())
     numbers = {name: f"Person {n:04}" for n, name in enumerate(names, start=1)}
     links.loc[is_person, "party"] = links["party"].map(numbers)
+    # Most garages and brokers are already numbered. Give the named ones a code, such as Garage N01.
+    for kind in ("Garage", "Broker"):
+        used = claims[kind].dropna().unique()
+        names = sorted(name for name in used if not re.fullmatch(rf"{kind} \d+", name))
+        codes = {name: f"{kind} N{n:02}" for n, name in enumerate(names, start=1)}
+        claims[kind] = claims[kind].replace(codes)
+        is_kind = links["party_type"] == kind
+        links.loc[is_kind, "party"] = links["party"].replace(codes)
 
     report = pd.DataFrame(rejected, columns=["source_file", "line", "ClaimID", "reason"])
     rows_read = {claims_file.name: claims_read, links_file.name: links_read}
