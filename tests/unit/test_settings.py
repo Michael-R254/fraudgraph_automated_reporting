@@ -13,6 +13,8 @@ GOOD = {
     "s2_times_more": 3,
     "s2_times_fewer": 1.5,
     "s2_fewest_similar": 30,
+    "s3_years": 1,
+    "s4_share_of_value": 0.5,
 }
 
 
@@ -37,6 +39,7 @@ def test_good_settings_are_accepted(tmp_path):
         GOOD | {"cv_folds": 1},  # nothing left to test on
         GOOD | {"cv_repeats": 0},  # no tests at all
         GOOD | {"s2_times_fewer": 1},  # would flag a usual claim
+        GOOD | {"s4_share_of_value": 0},  # would flag every claim
         {"random_seed": 42},  # some are missing
         GOOD | {"final_sed": 3},  # misspelt extra
         None,  # empty file

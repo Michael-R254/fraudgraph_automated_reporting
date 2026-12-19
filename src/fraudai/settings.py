@@ -19,6 +19,8 @@ class Settings:
     s2_times_more: int
     s2_times_fewer: float
     s2_fewest_similar: int
+    s3_years: int
+    s4_share_of_value: float
 
     def __post_init__(self):
         # type() rather than isinstance(), because Python counts True as a whole number.
@@ -31,13 +33,15 @@ class Settings:
             ("s1_times_usual", 1),
             ("s2_times_more", 1),
             ("s2_fewest_similar", 1),
+            ("s3_years", 1),
         ):
             value = getattr(self, name)
             if type(value) is not int or value < smallest:
                 raise ValueError(f"{name} must be a whole number, {smallest} or more")
-        fewer = self.s2_times_fewer
-        if type(fewer) not in (int, float) or not 1 < fewer < float("inf"):
-            raise ValueError("s2_times_fewer must be a number above 1")
+        for name, above in (("s2_times_fewer", 1), ("s4_share_of_value", 0)):
+            value = getattr(self, name)
+            if type(value) not in (int, float) or not above < value < float("inf"):
+                raise ValueError(f"{name} must be a number above {above}")
         if self.development_seed == self.final_seed:
             raise ValueError("the final pair must not be the development pair")
 

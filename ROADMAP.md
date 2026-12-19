@@ -4,11 +4,11 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 19 December 2026, after task 4.2.
+Updated 19 December 2026, after task 4.3.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stage 3 and tasks 4.1 and 4.2.
-- **Next:** task 4.3, then 4.4.
-- **On GitHub:** everything up to the end of task 4.1. The owner still needs to confirm that the GitHub checks passed for the motor version.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stage 3 and tasks 4.1 to 4.3.
+- **Next:** task 4.4, the last in stage 4.
+- **On GitHub:** everything up to the end of task 4.2. The owner still needs to confirm that the GitHub checks passed for the motor version.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -125,7 +125,7 @@ The healthcare code is saved under the Git tag `healthcare-study`, then removed 
 
 - [x] **4.1 S1 links to confirmed fraud (1 h) [F3].** Files: `signals/s1_confirmed.py`, `cypher/s1_confirmed.cypher`. Depends on: stage 3. Done when: examples pass, and test answers cannot reach it.
 - [x] **4.2 S2 unusual connections (1 h) [F3].** Files: `signals/s2_connections.py`, `cypher/s2_connections.cypher`. Depends on: stage 3. Done when: examples pass, including a busy-garage lookalike.
-- [ ] **4.3 S3 repeat claims and S4 high claim for the car (1 h) [F3].** Files: `signals/s3_repeat.py`, `signals/s4_amount.py`. Depends on: 2.2. Done when: examples pass.
+- [x] **4.3 S3 repeat claims and S4 high claim for the car (1 h) [F3].** Files: `signals/s3_repeat.py`, `signals/s4_amount.py`. Depends on: 2.2. Done when: examples pass.
 - [ ] **4.4 Ranking and comparison (1 h) [F4].** Files: `ranking/model.py`, `ranking/compare.py`, `docs/model-document.md`, `docs/learning/stage-4.md`. Depends on: 4.1 to 4.3. Done when: all four versions are recorded for both datasets, good or bad.
 
 Paths starting `signals/` and `ranking/` are inside `src/fraudai/`.

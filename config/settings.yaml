@@ -23,3 +23,8 @@ s1_times_usual: 3
 s2_times_more: 3
 s2_times_fewer: 1.5
 s2_fewest_similar: 30
+
+# S3 flags a claim with an earlier one on the same policy within this many years.
+# S4 flags a claim for at least this share of the car's value. See decision 36.
+s3_years: 1
+s4_share_of_value: 0.5
