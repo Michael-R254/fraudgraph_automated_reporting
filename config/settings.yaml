@@ -16,3 +16,10 @@ cv_repeats: 10
 # S1 flags a claim when the confirmed share of its connected claims is at least this many times
 # the usual rate. It changes the wording only, not the ranking. See decision 33.
 s1_times_usual: 3
+
+# S2 flags a claim that shares people with at least this many times the average number of claims,
+# or has this many times fewer connected claims than usual. It needs this many similar claims to
+# compare with. The flag changes the wording only, not the ranking. See decision 35.
+s2_times_more: 3
+s2_times_fewer: 1.5
+s2_fewest_similar: 30

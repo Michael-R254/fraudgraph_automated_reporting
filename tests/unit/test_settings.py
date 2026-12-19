@@ -10,6 +10,9 @@ GOOD = {
     "cv_folds": 5,
     "cv_repeats": 10,
     "s1_times_usual": 3,
+    "s2_times_more": 3,
+    "s2_times_fewer": 1.5,
+    "s2_fewest_similar": 30,
 }
 
 
@@ -33,6 +36,7 @@ def test_good_settings_are_accepted(tmp_path):
         GOOD | {"random_seed": True},  # yes/no instead of a number
         GOOD | {"cv_folds": 1},  # nothing left to test on
         GOOD | {"cv_repeats": 0},  # no tests at all
+        GOOD | {"s2_times_fewer": 1},  # would flag a usual claim
         {"random_seed": 42},  # some are missing
         GOOD | {"final_sed": 3},  # misspelt extra
         None,  # empty file

@@ -9,6 +9,7 @@ from fraudai.graph.load import apply_constraints, development_data, refuse_other
 from fraudai.ingest.load import MOTOR, Loaded
 from fraudai.ranking.quick_links import confirmed_share, connected
 from fraudai.signals.s1_confirmed import s1_confirmed
+from fraudai.signals.s2_connections import read_counts, s2_connections
 
 
 @pytest.fixture
@@ -89,3 +90,61 @@ def test_s1_matches_the_stage_2_tables(undone):
     scores = pd.Series({claim: f.score for claim, f in found.items()}, dtype=float)[ids]
     expected = confirmed_share(table, ids, training)
     assert np.allclose(scores.fillna(training.mean()), expected, rtol=0, atol=1e-12)
+
+
+def test_s2_matches_hand_worked_examples(undone):
+    # Four ordinary garages, each with 4 claims naming a person nobody else names.
+    usual = {
+        f"T-g{g}c{n}": (f"T-h{g}{n}", f"T-Garage {g}", [f"T-Person {g}{n}"])
+        for g in range(4)
+        for n in range(4)
+    }
+    add(
+        undone,
+        {
+            **usual,
+            # Both name the same two people, who are on five claims in all.
+            "T-ring1": ("T-r1", "T-Garage 0", ["T-Ann", "T-Bob"]),
+            "T-ring2": ("T-r2", "T-Garage 1", ["T-Ann", "T-Bob"]),
+            "T-ann": ("T-r3", "T-Garage 2", ["T-Ann"]),
+            "T-own": ("T-r1", "T-Garage 3", ["T-Ann"]),  # same policyholder as T-ring1
+            # A busy garage: many connections, but none through people.
+            **{f"T-busy{n}": (f"T-b{n}", "T-Busy", [f"T-Person b{n}"]) for n in range(12)},
+            "T-quiet": ("T-q", "T-Quiet", ["T-Person q"]),
+        },
+    )
+    claims = [c for c in read_counts(undone) if c["claim"].startswith("T-")]
+    counts = {c["claim"]: c for c in claims}
+    # 4 at its garage, plus ring2 and ann through people. Two shared people still count once.
+    assert (counts["T-ring1"]["total"], counts["T-ring1"]["through_garage"]) == (6, 4)
+    assert counts["T-ring1"]["through_people"] == [
+        {"claim": "T-ann", "people": ["T-Ann"]},
+        {"claim": "T-ring2", "people": ["T-Ann", "T-Bob"]},
+    ]
+
+    found = s2_connections(claims, times_more=3, times_fewer=1.5, fewest_similar=2)
+    assert found["T-ann"].status == "flagged"  # shares Ann with 3 claims, when most share none
+    assert found["T-busy0"].status == "nothing found"  # the innocent lookalike
+    assert found["T-busy0"].score > 1.5  # yet it has far more connections than usual
+    assert (found["T-quiet"].status, found["T-quiet"].score) == ("flagged", 0)
+    few = s2_connections(claims, times_more=3, times_fewer=1.5, fewest_similar=3)
+    assert few["T-ring1"].status == "could not check"  # only two claims name two people
+
+
+@pytest.mark.skipif(not MOTOR.exists(), reason="run simulator/make_data.py first")
+def test_s2_matches_the_stage_2_tables(undone):
+    data, load_id = development_data()
+    refuse_other_loads(undone, load_id)
+    write(undone, data, load_id)
+    counts = pd.DataFrame(read_counts(undone)).set_index("claim").loc[data.claims["ClaimID"]]
+    for column, kinds in (
+        ("total", ["Garage", "Broker", "Person"]),
+        ("through_garage", ["Garage"]),
+        ("through_broker", ["Broker"]),
+        ("through_people", ["Person"]),
+    ):
+        found = counts[column].map(len) if column == "through_people" else counts[column]
+        table = connected(data.claims, data.links, kinds)
+        assert (found.to_numpy() == table.sum(axis=1)).all(), column
+    assert (counts["people_named"].to_numpy() == data.claims["nPersons"]).all()
+    assert ((counts["brokers"] > 0).to_numpy() == data.claims["Broker"].notna()).all()
