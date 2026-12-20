@@ -33,6 +33,7 @@ Updated 20 December 2026, at the end of stage 6.
 - The demo makes investigator reports only, because its sample has no run record.
 - The demo has no "could not check" example, because none of the 294 saved packs has one.
 - The investigator report suggests only one check when no signal is flagged, which is most claims. Some reasons also read oddly, such as more connections lowering a score. Ask about both in the reader test (task 8.4).
+- Each signal has one fixed innocent explanation, which may not fit the claim. Claim `3120_12` is told that a busy garage has many links, but its garage links it to only 17 claims, when 26 is usual. The wording checker cannot catch this. Ask about it in task 8.4. A fix would change the evidence packs, so it would make new versions.
 
 **How we work**
 
