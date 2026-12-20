@@ -4,14 +4,14 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 20 December 2026, after task 6.2.
+Updated 20 December 2026, after task 6.3.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 5, and tasks 6.1, 6.2 and 8.1. Task 8.1 completed the smallest version to show an employer.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 5, and tasks 6.1 to 6.3 and 8.1. Task 8.1 completed the smallest version to show an employer.
 - **Next, in this order:**
-  1. Push the task 6.2 commit, if GitHub does not have it yet and the owner approves.
+  1. Push the task 6.3 commit, if GitHub does not have it yet and the owner approves.
   2. The owner decides how employers will see the project: make the repository public, or invite people.
-  3. Tasks 6.3 and 6.4. Task 6.4 needs the owner's LLM provider, monthly limit and key.
-- **On GitHub:** everything up to task 8.1. The owner confirmed that the GitHub checks passed for it.
+  3. Task 6.4, which needs the owner's LLM provider, monthly limit and key.
+- **On GitHub:** everything up to task 6.2. The owner confirmed that the GitHub checks passed for it.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -26,6 +26,8 @@ Updated 20 December 2026, after task 6.2.
 - Runs 1 and 2 are saved in Postgres from commit `4b624b9`. Installing Jinja2 changed `uv.lock`, so they can only be rebuilt from that commit.
 - Runs 21 and 22 are saved from commit `3452916`, with the same packs. They can be rebuilt until the ranking code or `uv.lock` changes, which adding FastAPI in task 7.1 will do. The numbers jump because tests use up run numbers.
 - Keep new report code in `src/fraudai/reports`. A change to the rest of `src`, such as `audit/store.py`, stops runs 21 and 22 from being rebuilt.
+- The wording checker accepts plain keyboard characters only, so curly quotes are blocked. The LLM must be told this, and to use the evidence's own words and order of numbers.
+- The checker cannot judge meaning. Two known misses are written down as a test: a false sentence with a real ID, and the right number under the wrong name. Look for both in task 8.3.
 - The auditor report says that human decisions are not recorded yet. Task 7.3 must change that.
 - The demo makes investigator reports only, because its sample has no run record.
 - The demo has no "could not check" example, because none of the 294 saved packs has one.
@@ -169,7 +171,7 @@ Paths starting `signals/` and `ranking/` are inside `src/fraudai/`.
 
 - [x] **6.1 Investigator report without an LLM (2 h) [MIN] [F6, F8].** Files: `templates/investigator.html`, `reports/render.py`. Depends on: stage 5. Done when: it shows reasons, connections, innocent explanations, gaps and "summary unavailable".
 - [x] **6.2 Handler and auditor reports (1 h) [F6].** Files: `templates/handler.html`, `templates/auditor.html`, `reports/render.py`. Depends on: 6.1. Done when: shared figures match.
-- [ ] **6.3 Wording checker (2 h) [F7].** Files: `reports/check.py`. Depends on: 6.1. Done when: every planted error is blocked.
+- [x] **6.3 Wording checker (2 h) [F7].** Files: `reports/check.py`. Depends on: 6.1. Done when: every planted error is blocked.
 - [ ] **6.4 Add the LLM (1 h) [F7, F8].** Files: `reports/llm.py`, `docs/learning/stage-6.md`. Depends on: 6.3, and your provider, limit and key. Done when: switching it off still gives a report.
 
 **Pass/fail check:** `uv run pytest tests/unit/test_report_check.py` blocks every planted error.

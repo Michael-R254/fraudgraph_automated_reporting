@@ -1,0 +1,183 @@
+"""Every planted error must be blocked, and correct sentences must not be."""
+
+import re
+
+import pytest
+
+from fraudai.evidence.pack import SIGNALS
+from fraudai.reports.check import MOST_SENTENCES, check, sentences
+from fraudai.reports.demo import sample_packs
+from fraudai.reports.render import shown
+
+PACKS = {p.pack_id: p.read() for p in sample_packs()}
+# S1, S2 and S3 are flagged, and S4 found nothing. 11 of 17 checked claims, all by Garage 144.
+PACK = PACKS["46_network/3120_12"]
+
+
+def rules(text, pack=PACK):
+    return {problem.rule for problem in check(text, pack)}
+
+
+GOOD = [
+    "The claim is for 679.90. [C2]",
+    "S1 is flagged. [S1]",
+    "Of the checked claims connected to this one, 11 of 17 are confirmed in the simulated data. [S1]",
+    "Garage 144 links this claim to 957_13, which is confirmed in the simulated data. [S1]",
+    "A busy garage is linked to many claims. [S1]",
+    "High claim for the car: nothing found. [S4]",
+    "The car value raised the score. [R2]",
+    "Car age in years lowered the score. [R4]",
+    "The broker is recorded as None recorded. [C9]",
+    "All data is simulated. [N1]",
+    "A person decides what happens next. [N2]",
+]
+
+
+@pytest.mark.parametrize("line", GOOD)
+def test_correct_sentences_pass(line):
+    assert check(line, PACK) == []
+
+
+@pytest.mark.parametrize(
+    ("rule", "line"),
+    [
+        ("no ID", "The garage is linked to other claims."),
+        ("no ID", "The claim is for 679.90. (C2)"),
+        ("unknown ID", "The claim is for 679.90. [C99]"),
+        ("unknown ID", "The claim is for 679.90. [c2]"),
+        ("unknown ID", "The claim is for 679.90. []"),
+        ("unknown ID", "Links could not be checked. [G1]"),  # this pack has no gaps
+        ("one ID", "The claim is for 679.90 and the car is worth 59,545.60. [C2, C3]"),
+        ("one ID", "The claim is for 679.90. [C2] [C3]"),
+        ("one ID", "The claim [C2] is for 679.90. [C2]"),
+        ("format", "[C2]"),
+        ("format", ". [C2]"),
+        ("format", "The claim is for 679.90 [C2]"),
+        ("format", "The claim is for 679.90. [C2] Trust me"),
+        # Numbers: changed, rounded, borrowed, swapped, in words, or with a changed unit.
+        ("number", "The claim is for 689.90. [C2]"),
+        ("number", "The claim is for 680. [C2]"),
+        ("number", "The claim is for 679.9. [C2]"),
+        ("number", "The claim is for 59,545.60. [C2]"),
+        ("number", "Here, 12 of 17 checked claims are confirmed in the simulated data. [S1]"),
+        ("number", "Here, 17 of 11 checked claims are confirmed in the simulated data. [S1]"),
+        ("number", "Here, 144 checked claims are confirmed in the simulated data. [S1]"),
+        ("number", "Twelve checked claims are confirmed in the simulated data. [S1]"),
+        ("number", "One checked claim is confirmed in the simulated data. [S1]"),
+        ("number", "All checked claims are confirmed in the simulated data. [S1]"),
+        ("number", "About 11 percent are confirmed in the simulated data. [S1]"),
+        ("number", "About 11 % are confirmed in the simulated data. [S1]"),
+        ("number", "The claim is for 679.90 thousand. [C2]"),
+        ("number", "The claim is for -679.90. [C2]"),
+        # Names
+        ("name", "It was repaired at Garage 145. [C8]"),
+        ("name", "It was repaired at garage number 145. [C8]"),
+        ("name", "It is linked through Garage 17. [S1]"),  # 17 is a count, not a garage
+        ("name", "It is linked through Broker 144. [S1]"),
+        ("name", "It is linked to claim 957_14. [S1]"),
+        ("name", "It is linked to claim 17. [S1]"),
+        ("name", "The earlier claim was 957_13. [S3]"),  # a real claim, but from S1
+        # Results
+        ("result", "S4 is flagged. [S4]"),
+        ("result + direction", "The claim raises a red flag. [S4]"),
+        ("result", "Nothing was found. [S1]"),
+        ("result + negation", "This could not be checked. [S4]"),
+        ("result + negation", "The signal is not flagged. [S2]"),
+        ("result", "This is a high claim for the car. [S4]"),
+        # Direction and negation
+        ("direction", "The car value lowered the score. [R2]"),
+        ("direction", "Car age in years raised the score. [R4]"),
+        ("direction", "The claim is above the cut-off. [S4]"),
+        ("negation", "Here, 11 of 17 claims are not confirmed in the simulated data. [S1]"),
+        ("negation", "Here, 11 of 17 claims aren't confirmed in the simulated data. [S1]"),
+        # Wording
+        ("banned", "This claim is fraudulent. [S1]"),
+        ("banned", "This looks like FRAUD. [S1]"),
+        ("banned", "The policyholder is guilty. [S1]"),
+        ("banned", "The links are suspicious. [S1]"),
+        ("banned", "They are suspicious in themselves. [N3]"),
+        ("banned", "You should reject the claim. [S1]"),
+        ("banned", "Payment should be delayed. [C2]"),
+        ("banned", "The policyholder is a young man. [C1]"),
+        ("banned", "The age of the policyholder matters. [C4]"),
+        ("confirmed", "Here, 11 checked claims are confirmed. [S1]"),
+        ("confirmed", "It is linked to confirmed cases. [S1]"),
+        # Shape
+        ("characters + number", "The claim is for \u200b679.90. [C2]"),
+        ("characters + number", "The claim is for \uff16\uff17\uff19. [C2]"),
+        ("characters + format", "<b>The claim is for 679.90.</b> [C2]"),
+        ("characters + format", "The claim is for 679.90.\r [C2]"),
+        ("characters + one sentence", "See https://example.com. [C2]"),
+        ("one sentence", "The claim is for 679.90. The garage is well known. [C2]"),
+        ("one sentence", "Is it odd? The claim is for 679.90. [C2]"),
+        ("one sentence + number", "The claim is for 679.90.The garage is well known. [C2]"),
+        ("length", ""),
+        ("length", " \n \n"),
+        ("length", "\n".join(["The claim is for 679.90. [C2]"] * (MOST_SENTENCES + 1))),
+    ],
+)
+def test_every_planted_error_is_blocked_for_the_right_reason(rule, line):
+    # Exact, so an error cannot pass this test by breaking some other rule.
+    assert rules(line) == set(rule.split(" + "))
+
+
+def test_one_bad_sentence_is_found_among_good_ones():
+    text = "\n".join([GOOD[0], "The claim is for 680. [C2]", GOOD[1]])
+    assert [(p.line, p.rule) for p in check(text, PACK)] == [(2, "number")]
+
+
+def test_nothing_found_and_could_not_check_cannot_be_swapped():
+    signals = [
+        s | {"status": "could not check", "score": None, "reason": "The car's value is missing."}
+        if s["id"] == "S4"
+        else s
+        for s in PACK["signals"]
+    ]
+    gap = {"id": "G1", "text": "High claim for the car could not be checked."}
+    pack = PACK | {"signals": signals, "gaps": [gap]}
+    assert rules("Nothing was found. [S4]", pack) == {"result"}
+    assert rules("No problem was found. [S4]", pack) == {"number"}
+    assert rules("This could not be checked. [S4]", pack) == set()
+    assert rules("High claim for the car could not be checked. [G1]", pack) == set()
+
+
+def test_a_false_meaning_can_still_pass():
+    """Known limits, kept here so nobody thinks the checker is stronger than it is."""
+    assert check("This garage is well known for problems. [S1]", PACK) == []
+    assert check("The car is worth 679.90. [C2]", PACK) == []  # 679.90 is the claim amount
+
+
+def correct_lines(pack):
+    """Sentences in the pack's own wording."""
+    for f in pack["claim"] + pack["ranking"]:
+        yield f"{f['name']}: {shown(f['value'])}. [{f['id']}]"
+    for r in pack["reasons"]:
+        yield f"{r['name']} {r['effect']}. [{r['id']}]"
+        yield f"{r['name']}: {r['value']}, and {r['typical_checked_claim']}. [{r['id']}]"
+    for s in pack["signals"]:
+        yield f"{s['name']}: {s['status']}. [{s['id']}]"
+        for sentence in sentences(s["reason"]) + sentences(s["innocent_explanation"]):
+            yield f"{sentence} [{s['id']}]"
+    for item in pack["gaps"] + pack["notes"]:
+        for sentence in sentences(item["text"]):
+            yield f"{sentence} [{item['id']}]"
+
+
+def check_a_pack(pack):
+    """Correct sentences pass, and changing any one number in any of them is blocked."""
+    changed = 0
+    for line in correct_lines(pack):
+        assert check(line, pack) == [], line
+        sentence, cited = line.rsplit(" [", 1)
+        for number in re.finditer(r"\d+", sentence):
+            new = str(int(number[0]) + 987_654)  # a number no pack contains
+            bad = f"{sentence[: number.start()]}{new}{sentence[number.end() :]} [{cited}"
+            assert rules(bad, pack) & {"number", "name"}, bad
+            changed += 1
+    assert changed > 20
+
+
+@pytest.mark.parametrize("pack", PACKS.values(), ids=PACKS)
+def test_the_packs_own_wording_passes_and_changed_numbers_do_not(pack):
+    assert {s["id"] for s in pack["signals"]} == set(SIGNALS)
+    check_a_pack(pack)

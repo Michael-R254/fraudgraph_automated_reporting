@@ -46,7 +46,7 @@ Share of the fraud found by checking the top 10% of claims. By chance it would b
 5. **Lock:** save the evidence for each listed claim with a fingerprint, so any change is noticed and an old flag can be rebuilt.
 6. **Report:** make web pages from the locked evidence for three readers: an investigator, a claims handler and an auditor.
 
-**Not built yet:** LLM-written summaries with automatic checks, and the human review flow in n8n. The [roadmap](ROADMAP.md) shows progress.
+**Not built yet:** LLM-written summaries, and the human review flow in n8n. The checker that will block unsupported wording is built, but nothing uses it yet. The [roadmap](ROADMAP.md) shows progress.
 
 ## Why it starts with a negative result
 
