@@ -44,9 +44,9 @@ Share of the fraud found by checking the top 10% of claims. By chance it would b
 3. **Flag:** work out four signals. Each has a plain reason and a possible innocent explanation.
 4. **Rank:** put new claims in order with a simple model that leaves out age and gender.
 5. **Lock:** save the evidence for each listed claim with a fingerprint, so any change is noticed and an old flag can be rebuilt.
-6. **Report:** make a web page from the locked evidence.
+6. **Report:** make web pages from the locked evidence for three readers: an investigator, a claims handler and an auditor.
 
-**Not built yet:** reports for claims handlers and auditors, LLM-written summaries with automatic checks, and the human review flow in n8n. The [roadmap](ROADMAP.md) shows progress.
+**Not built yet:** LLM-written summaries with automatic checks, and the human review flow in n8n. The [roadmap](ROADMAP.md) shows progress.
 
 ## Why it starts with a negative result
 
@@ -62,7 +62,7 @@ You also need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 4. Load the graph: `uv run python -m fraudai.graph.load`
 5. Compare the rankings: `uv run python -m fraudai.ranking.compare`
 6. Save a run and its evidence packs: `uv run python -m fraudai.audit.store`
-7. Make a report, using the run number from step 6: `uv run python -m fraudai.reports.render RUN 46_network/2692_11`
+7. Make the three reports, using the run number from step 6: `uv run python -m fraudai.reports.render RUN 46_network/2692_11`
 8. Run the tests: `uv run pytest`
 
 ## Read more

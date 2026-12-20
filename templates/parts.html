@@ -1,0 +1,55 @@
+{#- Tables used by more than one report, so a fact is always written the same way. -#}
+{% macro reasons(rows, pushes=false) %}
+  <div class="wide"><table>
+    <thead><tr><th>ID</th><th>Effect</th><th>Detail</th><th>This claim</th><th>Typical checked claim</th>{% if pushes %}<th>Size of effect</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for r in rows %}<tr><td class="id">{{ r.id }}</td><td data-fact="{{ r.id }}.effect">{{ r.effect|capitalize }}</td><td>{{ r.name }}</td><td data-fact="{{ r.id }}.value">{{ r.value }}</td><td data-fact="{{ r.id }}.typical">{{ r.typical_checked_claim }}</td>{% if pushes %}<td>{{ "%+.3f"|format(r.push) }}</td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+{% endmacro %}
+
+{% macro facts(rows) %}
+  <div class="wide"><table>
+    <thead><tr><th>ID</th><th>Fact</th><th>Value</th></tr></thead>
+    <tbody>
+    {% for f in rows %}<tr><td class="id">{{ f.id }}</td><td>{{ f.name }}</td><td data-fact="{{ f.id }}">{{ f.value|shown }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+{% endmacro %}
+
+{% macro signal(s) %}
+    <h3>{{ s.name }} <span class="id">[{{ s.id }}]</span></h3>
+    <p class="status" data-fact="{{ s.id }}.status">{{ s.status|capitalize }}</p>
+    <p data-fact="{{ s.id }}.reason">{{ s.reason }}</p>
+    <p><strong>Possible innocent explanation:</strong> <span data-fact="{{ s.id }}.innocent">{{ s.innocent_explanation }}</span></p>
+{% endmacro %}
+
+{% macro connection_table(connections) %}
+  {% if connections %}<p>These are the claims behind the signals, not every connected claim. A connection does not mean that anyone did anything wrong.</p>
+  <div class="wide"><table>
+    <thead><tr><th>ID</th><th>Claim</th><th>Linked through</th><th>What is known</th></tr></thead>
+    <tbody>
+    {% for c in connections %}<tr><td class="id">{{ c.ids|join(', ') }}</td><td>{{ c.claim }}</td><td>{{ c.through|join(', ') }}</td><td>{{ c.known }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p>No connected claim is confirmed, shares a person, or is a recent claim on the same policy. <span class="id">[S1, S2, S3]</span></p>
+  {% endif %}
+{% endmacro %}
+
+{% macro gap_list(gaps) %}
+  {% for g in gaps %}<p>{{ g.text }} <span class="id">[{{ g.id }}]</span></p>
+  {% else %}<p>All four signals could be checked. <span class="id">[S1, S2, S3, S4]</span></p>
+  {% endfor %}
+{% endmacro %}
+
+{% macro no_signal() %}<p><strong>No signal is flagged.</strong> This claim was picked because of the reasons above, which add up many small details. <span class="id">[S1, S2, S3, S4]</span></p>{% endmacro %}
+
+{% macro action_list(actions) %}
+  <ol>
+  {% for a in actions %}<li>{{ a.text }} <span class="id">[{{ a.ids|join(', ') }}]</span></li>
+  {% endfor %}
+  </ol>
+{% endmacro %}

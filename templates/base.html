@@ -1,0 +1,54 @@
+{#- What every report shares. data-fact marks a figure, so a test can compare the reports. -#}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Claim {{ claim }}: {{ kind }} report</title>
+<style>
+  body { font: 16px/1.5 system-ui, "Segoe UI", sans-serif; color: #1c2430; background: #fff; max-width: 56rem; margin: 0 auto; padding: 1.5rem; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .6rem; padding-bottom: .25rem; border-bottom: 2px solid #d5dae1; }
+  h3 { font-size: 1rem; margin: 0; }
+  p { margin: .4rem 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: baseline; padding: .45rem .6rem; border-bottom: 1px solid #d5dae1; }
+  .long td { overflow-wrap: anywhere; } /* fingerprints only: a split number could be misread */
+  thead th { background: #f1f3f6; }
+  .wide { overflow-x: auto; }
+  .notice { background: #f1f3f6; padding: .7rem 1rem; }
+  .id { font: .85em ui-monospace, Consolas, monospace; color: #4a5568; white-space: nowrap; }
+  .signal { border: 1px solid #d5dae1; border-left-width: 6px; padding: .8rem 1rem; margin: .8rem 0; break-inside: avoid; }
+  .signal.flagged { border-left-color: #b45309; }
+  .signal.nothing-found { border-left-color: #64748b; }
+  .signal.could-not-check { border-left: 6px dashed #6d28d9; }
+  .status { font-weight: 700; }
+  .flagged .status { color: #92400e; }
+  .could-not-check .status { color: #5b21b6; }
+  .next { border: 2px solid #1c2430; padding: .8rem 1rem; font-size: 1.1rem; }
+  tr.flagged td:first-child { border-left: 6px solid #b45309; }
+  tr.nothing-found td:first-child { border-left: 6px solid #64748b; }
+  tr.could-not-check td:first-child { border-left: 6px dashed #6d28d9; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; background: #f1f3f6; padding: .7rem 1rem; }
+  {% block style %}{% endblock %}
+  @media print { body { padding: 0; } thead { display: table-header-group; } tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Claim {{ claim }}: {{ kind }} report</h1>
+  <p>Number <span data-fact="K1">{{ ranking.K1|shown }}</span> of <span data-fact="K3">{{ ranking.K3|shown }}</span> new claims, of which <span data-fact="K4">{{ ranking.K4|shown }}</span> were sent for review. <span class="id">[K1, K3, K4]</span></p>
+  <div class="notice">
+    {% for note in pack.notes %}<p>{{ note.text }} <span class="id">[{{ note.id }}]</span></p>
+    {% endfor %}
+  </div>
+</header>
+{% block first %}{% endblock %}
+<section>
+  <h2>Summary</h2>
+  <p><strong>Summary unavailable.</strong> The evidence below is complete without it.</p>
+</section>
+{% block rest %}{% endblock %}
+</body>
+</html>

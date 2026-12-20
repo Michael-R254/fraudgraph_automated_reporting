@@ -1,10 +1,24 @@
 import dataclasses
 import re
+from html import unescape
 
 import pytest
 
-from fraudai.evidence.pack import NOTES, SIGNALS, lock
-from fraudai.reports.render import investigator, save
+from fraudai.evidence.pack import INPUTS, NOTES, SIGNALS, lock
+from fraudai.reports.demo import sample_packs
+from fraudai.reports.render import KINDS, report, save, shown
+from fraudai.settings import load_settings
+
+RUN = {
+    "run_id": 7,
+    "saved": "2026-12-20 10:00 UTC",
+    "dataset": "x",
+    "data_fingerprint": "abc",
+    "answers_fingerprint": "def",
+    "settings": dataclasses.asdict(load_settings()),
+    "code_version": "c" * 40,
+    "unsaved_code": False,
+}
 
 
 def facts(**signals):
@@ -65,8 +79,34 @@ CONFIRMED = [
 ]
 
 
-def page(pack):
-    return investigator(lock("x/A1", pack))
+def page(pack, kind="investigator", **run):
+    return report(kind, lock("x/A1", pack), RUN | run)
+
+
+def figures(html):
+    """Every marked figure, as a reader sees it: {"C2": {"1,234.50"}, ...}."""
+    found = {}
+    for name, text in re.findall(r'data-fact="([^"]+)"[^>]*>([^<]*)<', html):
+        found.setdefault(name, set()).add(unescape(text))
+    return found
+
+
+def check_shared_figures(locked, run):
+    """Every figure in all three reports is the one in the pack, so they also match each other."""
+    pack = locked.read()
+    wanted = {f["id"]: {shown(f["value"])} for f in pack["claim"] + pack["ranking"]}
+    for r in pack["reasons"]:
+        wanted[f"{r['id']}.effect"] = {r["effect"].capitalize()}
+        wanted[f"{r['id']}.value"] = {r["value"]}
+        wanted[f"{r['id']}.typical"] = {r["typical_checked_claim"]}
+    for s in pack["signals"]:
+        wanted[f"{s['id']}.status"] = {s["status"].capitalize()}
+        wanted[f"{s['id']}.reason"] = {s["reason"]}
+        wanted[f"{s['id']}.innocent"] = {s["innocent_explanation"]}
+    found = {kind: figures(report(kind, locked, run)) for kind in KINDS}
+    assert found["investigator"] == found["auditor"] == wanted
+    assert found["handler"].items() <= wanted.items()
+    assert {"K1", "K3", "K4", "C2", "S1.status", "S4.status"} <= set(found["handler"])
 
 
 def section(html, title):
@@ -149,3 +189,74 @@ def test_a_report_cannot_be_saved_in_another_folder(tmp_path):
     with pytest.raises(ValueError, match="pack ID"):
         save(lock("../../x/A1", facts()), tmp_path)
     assert save(lock("x/A1", facts()), tmp_path).name == "x_A1_v1_investigator.html"
+
+
+@pytest.mark.parametrize("locked", sample_packs(), ids=lambda p: p.pack_id)
+def test_every_figure_matches_in_all_three_reports(locked):
+    check_shared_figures(locked, RUN)
+
+
+@pytest.mark.parametrize("kind", ["handler", "auditor"])
+def test_the_other_reports_are_safe_and_complete_without_an_llm(kind):
+    pack = facts(
+        S1={"status": "could not check", "score": None},
+        S2={"status": "flagged", "reason": "<script>alert(1)</script>"},
+    )
+    pack["gaps"] = [{"id": "G1", "text": "Links could not be checked."}]
+    html = page(pack, kind)
+    assert "Summary unavailable" in html
+    assert "All data is simulated." in html
+    assert "A person decides what happens next." in html
+    assert "Links could not be checked." in section(html, "What we could not check")
+    assert "All four signals could be checked" not in html
+    assert (html.count("could-not-check"), html.count("nothing-found")) == (
+        page(facts(), kind).count("could-not-check") + 1,
+        page(facts(), kind).count("nothing-found") - 2,
+    )
+    assert "<script" not in html
+    assert "&lt;script&gt;" in html
+    for word in ("fraudulent", "guilty", "reject"):
+        assert word not in html.lower()
+    known = {i["id"] for p in pack.values() if isinstance(p, list) for i in p}
+    assert set(re.findall(r"\b[CKRSGN]\d\b", html)) <= known
+
+
+def test_the_handler_is_told_what_to_do_by_the_agreed_rule():
+    def action(**signals):
+        return section(page(facts(**signals), "handler"), "What to do next")
+
+    look = "Check the details listed below against the claim form."
+    pass_on = "Pass this claim to an investigator"
+    missing = "Find the missing details"
+    for signal in SIGNALS:
+        evidence = {"evidence": {"checked": 2, "confirmed": CONFIRMED}} if signal == "S1" else {}
+        text = action(**{signal: {"status": "flagged"} | evidence})
+        assert (pass_on in text, look in text, missing in text) == (True, False, False)
+        assert f"[{signal}]" in text
+    text = action()
+    assert (pass_on in text, look in text, missing in text) == (False, True, False)
+    assert "[C2, C3, R1]" in text  # exactly the details the page lists
+    text = action(S1={"status": "could not check", "score": None})
+    assert (pass_on in text, look in text, missing in text) == (False, True, True)
+
+
+def test_the_auditor_sees_the_run_and_what_was_not_done():
+    locked = lock("x/A1", facts(S1={"status": "could not check", "score": None}))
+    html = report("auditor", locked, RUN)
+    for value in ("2026-12-20 10:00 UTC", "c" * 40, locked.fingerprint, "s2_times_fewer"):
+        assert value in html
+    assert "not run for this report" in html
+    assert "fraudai.audit.store 7 x/A1" in html
+    assert "Not recorded yet." in section(html, "Human decision")
+    assert "Signal score: could not check" in html
+    assert locked.content in unescape(html)
+    unsaved = page(facts(), "auditor", unsaved_code=True)
+    assert "cannot be rebuilt" in unsaved
+    assert "fraudai.audit.store 7" not in unsaved
+    with pytest.raises(ValueError, match="record of the run"):
+        report("auditor", locked)
+
+
+def test_the_auditor_report_is_right_that_age_and_gender_are_not_used():
+    # test_packs.py checks that INPUTS is exactly what the model is given.
+    assert not [name for name in INPUTS if re.search("AgePH|Gender", name)]

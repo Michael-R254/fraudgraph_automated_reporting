@@ -21,6 +21,7 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."] # lets one test file share a helper from another
 
 [tool.ruff]
 line-length = 100

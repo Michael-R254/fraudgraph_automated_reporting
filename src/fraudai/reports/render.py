@@ -1,8 +1,9 @@
-"""Turns one saved evidence pack into a report a person can read (decision 40).
+"""Turns one saved evidence pack into reports for three readers (decisions 40 and 42).
 
-It adds no facts of its own. Everything shown comes from the pack, apart from fixed wording.
+They add no facts of their own. Everything shown comes from the pack, or from the record of the
+run in the auditor report, apart from fixed wording.
 
-Run it (Postgres must be running):
+Make all three (Postgres must be running):
     uv run python -m fraudai.reports.render 1 46_network/2692_11
 """
 
@@ -11,7 +12,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import psycopg
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from psycopg.rows import dict_row
 
 from fraudai.audit.store import read_pack
 from fraudai.db import connect_postgres
@@ -20,13 +23,17 @@ from fraudai.settings import ROOT
 from fraudai.signals import COULD_NOT_CHECK, FLAGGED
 
 OUTPUT = ROOT / "output" / "reports"
+KINDS = ("investigator", "handler", "auditor")
+MAIN_FACTS = {"Claim amount", "Car value", "Type of cover", "Garage", "Broker"}
 
 
 def shown(value) -> str:
     """Numbers as a person would write them. A missing value is said to be missing."""
     if value is None:
         return "None recorded"
-    return f"{value:,.2f}" if isinstance(value, float) else str(value)
+    if isinstance(value, float):
+        return f"{value:,.2f}"
+    return f"{value:,}" if isinstance(value, int) else str(value)
 
 
 # autoescape turns characters such as < into harmless text, so data can never act as code.
@@ -99,30 +106,79 @@ def suggested_checks(pack: dict, signals: dict[str, dict]) -> list[dict]:
     return checks
 
 
-def investigator(locked: LockedPack) -> str:
-    """The investigator report as one web page. A pack changed after locking is refused."""
+def next_actions(pack: dict, main_facts: list[dict], raised: list[dict]) -> list[dict]:
+    """What a claims handler should do now: a fixed rule, agreed in decision 42."""
+
+    def having(status: str) -> list[str]:
+        return [signal["id"] for signal in pack["signals"] if signal["status"] == status]
+
+    if flagged := having(FLAGGED):
+        text = "Pass this claim to an investigator, with the investigator report."
+        actions = [{"text": text, "ids": flagged}]
+    else:
+        text = (
+            "Check the details listed below against the claim form. "
+            "Pass the claim to an investigator only if something does not match."
+        )
+        actions = [{"text": text, "ids": [item["id"] for item in main_facts + raised]}]
+    if unchecked := having(COULD_NOT_CHECK):
+        text = "Find the missing details, so that the remaining signals can be checked."
+        actions.append({"text": text, "ids": unchecked})
+    return actions
+
+
+def report(kind: str, locked: LockedPack, run: dict | None = None) -> str:
+    """One report as a web page. A pack changed after locking is refused."""
+    if kind not in KINDS:
+        raise ValueError(f"there is no {kind} report")
+    if kind == "auditor" and run is None:
+        raise ValueError("the auditor report needs the record of the run")
     pack = locked.read()
     signals = {signal["id"]: signal for signal in pack["signals"]}
-    ranking = {fact["id"]: fact["value"] for fact in pack["ranking"]}
-    return PAGES.get_template("investigator.html").render(
+    main_facts = [fact for fact in pack["claim"] if fact["name"] in MAIN_FACTS]
+    raised = [reason for reason in pack["reasons"] if reason["push"] > 0]
+    return PAGES.get_template(f"{kind}.html").render(
+        kind=kind,
         locked=locked,
         pack=pack,
+        run=run,
         claim=pack["claim"][0]["value"],
-        place=ranking["K1"],
-        total=f"{ranking['K3']:,}",
-        sent=ranking["K4"],
+        ranking={fact["id"]: fact["value"] for fact in pack["ranking"]},
         flagged=any(signal["status"] == FLAGGED for signal in pack["signals"]),
         connections=connections(signals),
         checks=suggested_checks(pack, signals),
+        main_facts=main_facts,
+        raised=raised,
+        actions=next_actions(pack, main_facts, raised),
     )
 
 
-def save(locked: LockedPack, folder: Path = OUTPUT) -> Path:
+def read_run(connection: psycopg.Connection, run_id: int) -> dict:
+    """The saved record of a run. It is here, not in audit/store.py, because a change to that
+    file would stop earlier runs from being rebuilt."""
+    with connection.cursor(row_factory=dict_row) as cursor:
+        found = cursor.execute(
+            "SELECT run_id, dataset, data_fingerprint, answers_fingerprint, settings,"
+            " code_version, unsaved_code,"
+            " to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI') || ' UTC' AS saved"
+            " FROM runs WHERE run_id = %s",
+            (run_id,),
+        ).fetchone()
+    if found is None:
+        raise LookupError(f"there is no run {run_id}")
+    return found
+
+
+def save(
+    locked: LockedPack, folder: Path = OUTPUT, kind: str = "investigator", run: dict | None = None
+) -> Path:
     # The ID becomes a file name, so it must not be able to point at another folder.
     if not re.fullmatch(r"\w+/\w+", locked.pack_id):
         raise ValueError("the pack ID is not a dataset and a claim")
-    name = f"{locked.pack_id.replace('/', '_')}_v{locked.version}_investigator.html"
-    page = investigator(locked)
+    page = report(kind, locked, run)
+    # Two runs can share a pack, so the auditor report also needs the run in its name.
+    ending = f"run{run['run_id']}_auditor" if kind == "auditor" else kind
+    name = f"{locked.pack_id.replace('/', '_')}_v{locked.version}_{ending}.html"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / name).write_text(page, encoding="utf-8")
     return folder / name
@@ -133,7 +189,10 @@ def main() -> None:
         raise SystemExit("Give a run and a pack, such as: 1 46_network/2692_11")
     with connect_postgres() as connection:
         locked = read_pack(connection, int(sys.argv[1]), sys.argv[2])
-    print(f"Report saved to {save(locked).relative_to(ROOT)}. The data is simulated.")
+        run = read_run(connection, int(sys.argv[1]))
+    print("The data is simulated. Reports saved to:")
+    for kind in KINDS:
+        print(f"  {save(locked, kind=kind, run=run).relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
