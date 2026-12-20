@@ -19,7 +19,7 @@ def rules(text, pack=PACK):
 
 
 GOOD = [
-    "The claim is for 679.90. [C2]",
+    "The claim amount is 679.90. [C2]",
     "S1 is flagged. [S1]",
     "Of the checked claims connected to this one, 11 of 17 are confirmed in the simulated data. [S1]",
     "Garage 144 links this claim to 957_13, which is confirmed in the simulated data. [S1]",
@@ -28,6 +28,8 @@ GOOD = [
     "The car value raised the score. [R2]",
     "Car age in years lowered the score. [R4]",
     "The broker is recorded as None recorded. [C9]",
+    "An older car can be worth little. [S4]",
+    "The typical checked claim is 13,789.00 and the car value raised the score. [R2]",
     "All data is simulated. [N1]",
     "A person decides what happens next. [N2]",
 ]
@@ -41,24 +43,29 @@ def test_correct_sentences_pass(line):
 @pytest.mark.parametrize(
     ("rule", "line"),
     [
+        # The right number under the wrong name: 679.90 is the claim amount.
+        ("fact name", "The car is worth 679.90. [C2]"),
+        ("fact name", "Car value is 679.90. [C2]"),
+        ("fact name", "The claim amount raised the score. [R2]"),  # it was the car value
+        ("fact name + number", "The claim is 3rd of 147. [K1]"),
         ("no ID", "The garage is linked to other claims."),
-        ("no ID", "The claim is for 679.90. (C2)"),
-        ("unknown ID", "The claim is for 679.90. [C99]"),
-        ("unknown ID", "The claim is for 679.90. [c2]"),
-        ("unknown ID", "The claim is for 679.90. []"),
+        ("no ID", "The claim amount is 679.90. (C2)"),
+        ("unknown ID", "The claim amount is 679.90. [C99]"),
+        ("unknown ID", "The claim amount is 679.90. [c2]"),
+        ("unknown ID", "The claim amount is 679.90. []"),
         ("unknown ID", "Links could not be checked. [G1]"),  # this pack has no gaps
-        ("one ID", "The claim is for 679.90 and the car is worth 59,545.60. [C2, C3]"),
-        ("one ID", "The claim is for 679.90. [C2] [C3]"),
+        ("one ID", "The claim amount is 679.90 and the car is worth 59,545.60. [C2, C3]"),
+        ("one ID", "The claim amount is 679.90. [C2] [C3]"),
         ("one ID", "The claim [C2] is for 679.90. [C2]"),
         ("format", "[C2]"),
         ("format", ". [C2]"),
-        ("format", "The claim is for 679.90 [C2]"),
-        ("format", "The claim is for 679.90. [C2] Trust me"),
+        ("format", "The claim amount is 679.90 [C2]"),
+        ("format", "The claim amount is 679.90. [C2] Trust me"),
         # Numbers: changed, rounded, borrowed, swapped, in words, or with a changed unit.
-        ("number", "The claim is for 689.90. [C2]"),
-        ("number", "The claim is for 680. [C2]"),
-        ("number", "The claim is for 679.9. [C2]"),
-        ("number", "The claim is for 59,545.60. [C2]"),
+        ("number", "The claim amount is 689.90. [C2]"),
+        ("number", "The claim amount is 680. [C2]"),
+        ("number", "The claim amount is 679.9. [C2]"),
+        ("number", "The claim amount is 59,545.60. [C2]"),
         ("number", "Here, 12 of 17 checked claims are confirmed in the simulated data. [S1]"),
         ("number", "Here, 17 of 11 checked claims are confirmed in the simulated data. [S1]"),
         ("number", "Here, 144 checked claims are confirmed in the simulated data. [S1]"),
@@ -67,8 +74,8 @@ def test_correct_sentences_pass(line):
         ("number", "All checked claims are confirmed in the simulated data. [S1]"),
         ("number", "About 11 percent are confirmed in the simulated data. [S1]"),
         ("number", "About 11 % are confirmed in the simulated data. [S1]"),
-        ("number", "The claim is for 679.90 thousand. [C2]"),
-        ("number", "The claim is for -679.90. [C2]"),
+        ("number", "The claim amount is 679.90 thousand. [C2]"),
+        ("number", "The claim amount is -679.90. [C2]"),
         # Names
         ("name", "It was repaired at Garage 145. [C8]"),
         ("name", "It was repaired at garage number 145. [C8]"),
@@ -97,23 +104,26 @@ def test_correct_sentences_pass(line):
         ("banned", "The links are suspicious. [S1]"),
         ("banned", "They are suspicious in themselves. [N3]"),
         ("banned", "You should reject the claim. [S1]"),
-        ("banned", "Payment should be delayed. [C2]"),
-        ("banned", "The policyholder is a young man. [C1]"),
-        ("banned", "The age of the policyholder matters. [C4]"),
+        ("banned", "Payment of the claim amount should be delayed. [C2]"),
+        ("banned", "The claim is from a young man. [C1]"),
+        ("banned", "The age of the policyholder and the car age in years matter. [C4]"),
+        ("banned", "An older policyholder can claim. [S4]"),
         ("confirmed", "Here, 11 checked claims are confirmed. [S1]"),
         ("confirmed", "It is linked to confirmed cases. [S1]"),
         # Shape
-        ("characters + number", "The claim is for \u200b679.90. [C2]"),
-        ("characters + number", "The claim is for \uff16\uff17\uff19. [C2]"),
-        ("characters + format", "<b>The claim is for 679.90.</b> [C2]"),
-        ("characters + format", "The claim is for 679.90.\r [C2]"),
-        ("characters + one sentence", "See https://example.com. [C2]"),
-        ("one sentence", "The claim is for 679.90. The garage is well known. [C2]"),
-        ("one sentence", "Is it odd? The claim is for 679.90. [C2]"),
-        ("one sentence + number", "The claim is for 679.90.The garage is well known. [C2]"),
+        ("characters + number", "The claim amount is \u200b679.90. [C2]"),
+        ("characters + number", "The claim amount is \uff16\uff17\uff19. [C2]"),
+        ("characters + format", "<b>The claim amount is 679.90.</b> [C2]"),
+        ("characters + format", "The claim amount is 679.90.\r [C2]"),
+        ("characters + one sentence", "See the claim amount at https://example.com. [C2]"),
+        ("one sentence", "The claim amount is 679.90. The garage is well known. [C2]"),
+        ("characters", "Claim amount = 679.90. [C2]"),
+        ("one sentence", "Is it odd? The claim amount is 679.90. [C2]"),
+        ("one sentence + number", "The claim amount is 679.90.The garage is well known. [C2]"),
         ("length", ""),
+        ("length", f"The claim amount is {'really ' * 25}679.90. [C2]"),
         ("length", " \n \n"),
-        ("length", "\n".join(["The claim is for 679.90. [C2]"] * (MOST_SENTENCES + 1))),
+        ("length", "\n".join(["The claim amount is 679.90. [C2]"] * (MOST_SENTENCES + 1))),
     ],
 )
 def test_every_planted_error_is_blocked_for_the_right_reason(rule, line):
@@ -122,7 +132,7 @@ def test_every_planted_error_is_blocked_for_the_right_reason(rule, line):
 
 
 def test_one_bad_sentence_is_found_among_good_ones():
-    text = "\n".join([GOOD[0], "The claim is for 680. [C2]", GOOD[1]])
+    text = "\n".join([GOOD[0], "The claim amount is 680. [C2]", GOOD[1]])
     assert [(p.line, p.rule) for p in check(text, PACK)] == [(2, "number")]
 
 
@@ -142,9 +152,8 @@ def test_nothing_found_and_could_not_check_cannot_be_swapped():
 
 
 def test_a_false_meaning_can_still_pass():
-    """Known limits, kept here so nobody thinks the checker is stronger than it is."""
+    """A known limit, kept here so nobody thinks the checker is stronger than it is."""
     assert check("This garage is well known for problems. [S1]", PACK) == []
-    assert check("The car is worth 679.90. [C2]", PACK) == []  # 679.90 is the claim amount
 
 
 def correct_lines(pack):

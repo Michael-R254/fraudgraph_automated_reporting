@@ -46,7 +46,9 @@ Share of the fraud found by checking the top 10% of claims. By chance it would b
 5. **Lock:** save the evidence for each listed claim with a fingerprint, so any change is noticed and an old flag can be rebuilt.
 6. **Report:** make web pages from the locked evidence for three readers: an investigator, a claims handler and an auditor.
 
-**Not built yet:** LLM-written summaries, and the human review flow in n8n. The checker that will block unsupported wording is built, but nothing uses it yet. The [roadmap](ROADMAP.md) shows progress.
+A small LLM on your own computer can add a short summary. Code chooses what it must cover and blocks any sentence that does not match the evidence. The reports work without it. [What we found](docs/learning/stage-6.md) includes its limits.
+
+**Not built yet:** the human review flow in n8n. The [roadmap](ROADMAP.md) shows progress.
 
 ## Why it starts with a negative result
 
@@ -64,6 +66,8 @@ You also need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 6. Save a run and its evidence packs: `uv run python -m fraudai.audit.store`
 7. Make the three reports, using the run number from step 6: `uv run python -m fraudai.reports.render RUN 46_network/2692_11`
 8. Run the tests: `uv run pytest`
+
+For summaries in step 7, also install [Ollama](https://ollama.com/download) and run `ollama pull granite4.2:8b`.
 
 ## Read more
 

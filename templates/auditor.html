@@ -28,6 +28,13 @@
 </section>
 
 <section>
+  <h2>How the summary was made</h2>
+  {% if summary.prompt %}<p>Model: {{ summary.model }}. Prompt version: {{ summary.prompt }}. Attempts: {{ summary.attempts }}, of which {{ summary.problems|length }} did not pass the checks.</p>
+  {% else %}<p>No LLM was asked for one.</p>
+  {% endif %}
+</section>
+
+<section>
   <h2>Human decision</h2>
   <p><strong>Not recorded yet.</strong> This version of the system cannot record decisions, so this does not mean that nobody has made one.</p>
 </section>

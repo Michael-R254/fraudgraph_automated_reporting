@@ -47,8 +47,10 @@
 {% block first %}{% endblock %}
 <section>
   <h2>Summary</h2>
-  <p><strong>Summary unavailable.</strong> The evidence below is complete without it.</p>
-</section>
+  {% if summary.lines %}{% for line in summary.lines %}{% set sentence, id = line.rsplit(" [", 1) %}<p>{{ sentence }} <span class="id">[{{ id }}</span></p>
+  {% endfor %}<p class="made"><em>Written by an LLM, {{ summary.model }}, from the evidence below. Every sentence passed automatic checks, but they cannot judge meaning. Rely on the evidence.</em></p>
+  {% else %}<p><strong>Summary unavailable.</strong> {{ summary.status }}. The evidence below is complete without it.</p>
+  {% endif %}</section>
 {% block rest %}{% endblock %}
 </body>
 </html>

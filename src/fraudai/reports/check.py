@@ -7,9 +7,8 @@ It cannot judge meaning: a false sentence with a real ID and no wrong numbers ca
 import re
 from typing import NamedTuple
 
-from fraudai.reports.render import shown
-
 MOST_SENTENCES = 5
+MOST_CHARACTERS = 160  # in one sentence, so the handler report stays on one page
 
 # These words change a fact, so the cited evidence must use them too.
 ONLY_IF_IN_EVIDENCE = {
@@ -38,7 +37,8 @@ RESULTS = {
 }
 CLAIM_ID = re.compile(r"\b\d+_\d+\b")
 PARTY = re.compile(
-    r"\b(garage|broker|person|claim)s?\s+(?:number\s+|no\.?\s+)?(N?\d+)\b", re.IGNORECASE
+    r"\b(garage|broker|person|claim)s?\s+(?:number\s+|no\.?\s+)?(N?\d+)\b(?![.,]\d|%)",
+    re.IGNORECASE,
 )
 
 
@@ -49,10 +49,19 @@ class Problem(NamedTuple):
 
 
 class Evidence(NamedTuple):
-    name: str
+    name: str  # what a claim, ranking or reason item is called
     text: str  # everything a sentence citing this ID may draw on
     result: str  # a signal's result, or the whole text for anything else
     fixed: list[str]  # wording we wrote ourselves, which may break the wording rules
+
+
+def shown(value) -> str:
+    """Numbers as a person would write them. A missing value is said to be missing."""
+    if value is None:
+        return "None recorded"
+    if isinstance(value, float):
+        return f"{value:,.2f}"
+    return f"{value:,}" if isinstance(value, int) else str(value)
 
 
 def sentences(text: str) -> list[str]:
@@ -107,10 +116,18 @@ def _in_order(wanted: list[str], available: list[str]) -> bool:
     return all(number in rest for number in wanted)
 
 
+def _short(name: str) -> str:
+    """A fact's name without any extra note after a comma or in brackets."""
+    return re.split(r" \(|, ", name)[0].lower()
+
+
 def _facts(sentence: str, cited: str, source: Evidence):
     """The rule and the detail for every way a sentence differs from its evidence."""
     names, numbers = _named(sentence)
     known_names, known_numbers = _named(source.text)
+    # Without this, "The car is worth 679.90" could cite the claim amount.
+    if cited[0] in "CKR" and _short(source.name) not in sentence.lower():
+        yield "fact name", f'must say "{_short(source.name)}"'
     for name in sorted(names - known_names):
         yield "name", f"{name} is not in {cited}"
     numbers = [n for n in numbers if n != cited]
@@ -148,6 +165,8 @@ def _wording(sentence: str, source: Evidence):
     rest = sentence
     if source.name:
         rest = re.sub(re.escape(source.name), " ", rest, flags=re.IGNORECASE)
+    # The ban on age is about people, not cars.
+    rest = re.sub(r"\b(older car|car age)\b", " ", rest, flags=re.IGNORECASE)
     if found := BANNED.search(rest):
         yield "banned", f'"{found[0]}"'
     simulated = "in the simulated data" in rest.lower()
@@ -156,7 +175,7 @@ def _wording(sentence: str, source: Evidence):
 
 
 def _line(line: str, known: dict[str, Evidence]):
-    if odd := re.search(r"[^\x20-\x7e]|[<>*#`|\\{}~^]|//", line):
+    if odd := re.search(r"[^\x20-\x7e]|[<>*#`|\\{}~^=;]|//", line):
         yield "characters", f"{odd[0]!a} is not allowed"
     ids = re.findall(r"\[([^\[\]]*)\]", line)
     if not ids:
@@ -173,6 +192,8 @@ def _line(line: str, known: dict[str, Evidence]):
         yield "format", "a line must be a sentence, a full stop and then its evidence ID"
         return
     sentence = ending[1]
+    if len(sentence) > MOST_CHARACTERS:
+        yield "length", f"the sentence is longer than {MOST_CHARACTERS} characters"
     if re.search(r"[.!?](?=\s|[A-Za-z])", sentence[:-1]):
         yield "one sentence", "there is more than one sentence on the line"
     yield from _facts(sentence, ids[0], known[ids[0]])

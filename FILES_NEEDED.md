@@ -8,14 +8,15 @@ Never put a password or key in this file or in chat. Keys go in `.env` only.
 - [x] **`.env` with two database passwords** (required). Both logins tested in stage 1
 - [x] **Motor data** (required). Made by `uv run python simulator/make_data.py`, so nothing to supply
 
+- [x] **Ollama with the model `granite4.2:8b`** (optional, for summaries). No account, key or payment
+  - Why: words the summaries. Reports still work without it, with a "summary unavailable" note.
+  - Where from: [ollama.com](https://ollama.com/download), then `ollama pull granite4.2:8b`. It needs about 10 GB in all.
+  - Keep it private: set `OLLAMA_HOST` to `127.0.0.1`, so other devices cannot reach it.
+
 The Kaggle healthcare files are no longer needed by the current version. Only the `healthcare-study` tag uses them.
 
 ## Needed later
 
-- [ ] **LLM provider, monthly limit and API key** (required for generated wording, stage 6)
-  - Why: words the reports. Reports still work without it, with a "summary unavailable" note.
-  - Where from: the provider you choose.
-  - Save to: `.env`, as `LLM_API_KEY`.
 - [ ] **n8n owner login** (required, stage 7)
   - Why: n8n runs on your computer and asks you to create a login on first use.
   - Where from: you choose it.

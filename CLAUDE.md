@@ -75,7 +75,8 @@ Run these from the project folder.
 | Build the evidence packs and show one (databases must be running) | `uv run python -m fraudai.evidence.pack` |
 | Save a run and its packs, permanently (databases must be running) | `uv run python -m fraudai.audit.store` |
 | Rebuild an old flag to check it | `uv run python -m fraudai.audit.store RUN DATASET/CLAIM` |
-| Make the three reports from a saved pack | `uv run python -m fraudai.reports.render RUN DATASET/CLAIM` |
+| Make the three reports from a saved pack (add `--no-llm` to leave out the summary) | `uv run python -m fraudai.reports.render RUN DATASET/CLAIM` |
+| Test the LLM's summaries on the top 20 claims of two runs (Ollama must be running) | `uv run python -m fraudai.reports.llm RUN RUN` |
 | Stop them and keep the data | `docker compose down` |
 | Run all tests (databases must be running) | `uv run pytest` |
 | Run only the fast tests | `uv run pytest tests/unit` |

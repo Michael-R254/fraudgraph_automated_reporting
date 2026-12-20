@@ -4,7 +4,9 @@ They add no facts of their own. Everything shown comes from the pack, or from th
 run in the auditor report, apart from fixed wording.
 
 Make all three (Postgres must be running):
-    uv run python -m fraudai.reports.render 1 46_network/2692_11
+    uv run python -m fraudai.reports.render 21 46_network/2692_11
+
+Add --no-llm to leave out the summary.
 """
 
 import re
@@ -19,21 +21,14 @@ from psycopg.rows import dict_row
 from fraudai.audit.store import read_pack
 from fraudai.db import connect_postgres
 from fraudai.evidence.pack import LockedPack
+from fraudai.reports.check import shown
+from fraudai.reports.llm import NO_SUMMARY, Summary, summarise
 from fraudai.settings import ROOT
 from fraudai.signals import COULD_NOT_CHECK, FLAGGED
 
 OUTPUT = ROOT / "output" / "reports"
 KINDS = ("investigator", "handler", "auditor")
 MAIN_FACTS = {"Claim amount", "Car value", "Type of cover", "Garage", "Broker"}
-
-
-def shown(value) -> str:
-    """Numbers as a person would write them. A missing value is said to be missing."""
-    if value is None:
-        return "None recorded"
-    if isinstance(value, float):
-        return f"{value:,.2f}"
-    return f"{value:,}" if isinstance(value, int) else str(value)
 
 
 # autoescape turns characters such as < into harmless text, so data can never act as code.
@@ -127,7 +122,9 @@ def next_actions(pack: dict, main_facts: list[dict], raised: list[dict]) -> list
     return actions
 
 
-def report(kind: str, locked: LockedPack, run: dict | None = None) -> str:
+def report(
+    kind: str, locked: LockedPack, run: dict | None = None, summary: Summary = NO_SUMMARY
+) -> str:
     """One report as a web page. A pack changed after locking is refused."""
     if kind not in KINDS:
         raise ValueError(f"there is no {kind} report")
@@ -142,6 +139,7 @@ def report(kind: str, locked: LockedPack, run: dict | None = None) -> str:
         locked=locked,
         pack=pack,
         run=run,
+        summary=summary,
         claim=pack["claim"][0]["value"],
         ranking={fact["id"]: fact["value"] for fact in pack["ranking"]},
         flagged=any(signal["status"] == FLAGGED for signal in pack["signals"]),
@@ -170,12 +168,16 @@ def read_run(connection: psycopg.Connection, run_id: int) -> dict:
 
 
 def save(
-    locked: LockedPack, folder: Path = OUTPUT, kind: str = "investigator", run: dict | None = None
+    locked: LockedPack,
+    folder: Path = OUTPUT,
+    kind: str = "investigator",
+    run: dict | None = None,
+    summary: Summary = NO_SUMMARY,
 ) -> Path:
     # The ID becomes a file name, so it must not be able to point at another folder.
     if not re.fullmatch(r"\w+/\w+", locked.pack_id):
         raise ValueError("the pack ID is not a dataset and a claim")
-    page = report(kind, locked, run)
+    page = report(kind, locked, run, summary)
     # Two runs can share a pack, so the auditor report also needs the run in its name.
     ending = f"run{run['run_id']}_auditor" if kind == "auditor" else kind
     name = f"{locked.pack_id.replace('/', '_')}_v{locked.version}_{ending}.html"
@@ -185,14 +187,16 @@ def save(
 
 
 def main() -> None:
-    if len(sys.argv) != 3:
-        raise SystemExit("Give a run and a pack, such as: 1 46_network/2692_11")
+    if len(sys.argv) not in (3, 4) or sys.argv[3:] not in ([], ["--no-llm"]):
+        raise SystemExit("Give a run and a pack, such as: 21 46_network/2692_11")
     with connect_postgres() as connection:
         locked = read_pack(connection, int(sys.argv[1]), sys.argv[2])
         run = read_run(connection, int(sys.argv[1]))
-    print("The data is simulated. Reports saved to:")
+    # One summary for all three, so the readers are told the same thing.
+    summary = NO_SUMMARY if sys.argv[3:] else summarise(locked.read())
+    print(f"Summary: {summary.status}. The data is simulated. Reports saved to:")
     for kind in KINDS:
-        print(f"  {save(locked, kind=kind, run=run).relative_to(ROOT)}")
+        print(f"  {save(locked, kind=kind, run=run, summary=summary).relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

@@ -123,7 +123,7 @@ Human decisions are stored in their own table, never inside a locked pack.
 
 ## Technology
 
-Unchanged: Python, pandas, scikit-learn, Neo4j, PostgreSQL, FastAPI, Pydantic, Jinja2, n8n, Docker Compose, uv, pytest, Ruff and GitHub Actions. **New:** R, used only inside a Docker container to make the data.
+Unchanged: Python, pandas, scikit-learn, Neo4j, PostgreSQL, FastAPI, Pydantic, Jinja2, n8n, Docker Compose, uv, pytest, Ruff and GitHub Actions. **New:** R, used only inside a Docker container to make the data, and Ollama, which runs the LLM on the owner's computer (decision 44).
 
 ## Evaluation
 
