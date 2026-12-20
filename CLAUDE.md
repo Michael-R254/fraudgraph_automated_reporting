@@ -76,6 +76,7 @@ Run these from the project folder.
 | Save a run and its packs, permanently (databases must be running) | `uv run python -m fraudai.audit.store` |
 | Rebuild an old flag to check it | `uv run python -m fraudai.audit.store RUN DATASET/CLAIM` |
 | Make the three reports from a saved pack (add `--no-llm` to leave out the summary) | `uv run python -m fraudai.reports.render RUN DATASET/CLAIM` |
+| Start the API that n8n fetches reports from (Postgres must be running, Ctrl+C stops it) | `uv run python -m fraudai.api.main` |
 | Test the LLM's summaries on the top 20 claims of two runs (Ollama must be running) | `uv run python -m fraudai.reports.llm RUN RUN` |
 | Stop them and keep the data | `docker compose down` |
 | Run all tests (databases must be running) | `uv run pytest` |

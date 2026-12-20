@@ -4,14 +4,14 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 20 December 2026, at the end of stage 6.
+Updated 20 December 2026, after task 7.1.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 6, and task 8.1. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 6, and tasks 7.1 and 8.1. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
 - **Next, in this order:**
-  1. The owner confirms that the GitHub checks passed for commit `7b8bea0` (task 6.4).
-  2. The owner decides how employers will see the project: make the repository public, or invite people.
-  3. Propose the design for task 7.1, the small API. Adding FastAPI changes `uv.lock`, so runs 21 and 22 can then only be rebuilt from an earlier commit.
-- **On GitHub:** everything up to task 6.4. The owner confirmed that the GitHub checks passed up to task 6.3.
+  1. Task 7.2: learn and start n8n. Check its size first, because the C: drive is nearly full.
+  2. Task 7.3: the review and decision flow. Then save a new pair of permanent runs (decision 45).
+- **Still to decide:** how employers will see the project. Make the repository public, or invite people.
+- **GitHub checks:** the owner confirmed that they passed up to commit `4ef7977`, the end of stage 6.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -24,12 +24,13 @@ Updated 20 December 2026, at the end of stage 6.
 - The simulator plants its effect through connections two steps away: claims that share a garage, broker, policyholder or other person.
 - Most claims on the review list have no signal flagged, because the ranking also uses claim details. Evidence packs also hold the model's main reasons, and the reports must show them.
 - Runs 1 and 2 are saved in Postgres from commit `4b624b9`. Installing Jinja2 changed `uv.lock`, so they can only be rebuilt from that commit.
-- Runs 21 and 22 are saved from commit `3452916`, with the same packs. They can be rebuilt until the ranking code or `uv.lock` changes, which adding FastAPI in task 7.1 will do. The numbers jump because tests use up run numbers.
-- Keep new report code in `src/fraudai/reports`. A change to the rest of `src`, such as `audit/store.py`, stops runs 21 and 22 from being rebuilt.
+- Runs 21 and 22 are saved from commit `3452916`, with the same packs. Task 7.1 changed `uv.lock` and added code, so they can only be rebuilt from commits `3452916` to `4ef7977`. Reports can still be made from them. The numbers jump because tests use up run numbers.
+- Keep new report code in `src/fraudai/reports`. A change to the rest of `src`, such as `audit/store.py`, stops saved runs from being rebuilt by the newest code. Task 8.2 will do this to the new pair too.
 - The checker cannot judge meaning. A known miss is written down as a test: a false sentence with a real ID. Look for this in task 8.3.
 - LLM settings are in `reports/llm.py`, not `config/settings.yaml`, because changing the settings code would stop earlier runs from being rebuilt.
 - Summaries are accurate but add little to the supplied wording, and are not saved in Postgres. Ask readers about them in task 8.4.
 - The auditor report says that human decisions are not recorded yet. Task 7.3 must change that.
+- The API has no key, because it only reads. Task 7.3 will let it save decisions, so it needs a secret key then. Also decide whether to record the summary a reviewer saw, because summaries are not saved.
 - The demo makes investigator reports only, because its sample has no run record.
 - The demo has no "could not check" example, because none of the 294 saved packs has one.
 - The investigator report suggests only one check when no signal is flagged, which is most claims. Some reasons also read oddly, such as more connections lowering a score. Ask about both in the reader test (task 8.4).
@@ -187,7 +188,7 @@ Paths starting `signals/` and `ranking/` are inside `src/fraudai/`.
 **Goal:** pass a case to a person and record the decision.
 **You can demonstrate:** one case going from data to decision.
 
-- [ ] **7.1 Small API (1 h) [F9].** Files: `api/main.py`. Depends on: stage 6. Done when: a report can be fetched.
+- [x] **7.1 Small API (1 h) [F9].** Files: `api/main.py`. Depends on: stage 6. Done when: a report can be fetched.
 - [ ] **7.2 Learn and start n8n (1 h).** Files: `docker-compose.yml`. Depends on: 7.1. Done when: n8n can call the API.
 - [ ] **7.3 Review and decision flow (2 h) [F9, F10].** Files: `n8n/workflows/review.json`, `audit/decisions.py`, `docs/learning/stage-7.md`. Depends on: 7.2, 5.2. Done when: all three decisions are recorded, and sending one twice stores it once.
 
