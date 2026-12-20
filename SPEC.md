@@ -119,7 +119,7 @@ Human decisions are stored in their own table, never inside a locked pack.
 - The system flags potential fraud. Never write "fraudulent" or "guilty" about a claim or person in a report. A confirmed case used by S1 is described as "confirmed in the simulated data".
 - Code computes every number. The LLM only words facts from a locked pack, and every sentence cites an evidence ID.
 - "Nothing found" and "could not check" are shown differently.
-- Data values and LLM output are escaped before display. Secrets and generated data never enter Git.
+- Data values and LLM output are escaped before display. Secrets and generated data never enter Git, except the two small demo files in `data/sample/` (decision 41).
 
 ## Technology
 

@@ -1,26 +1,69 @@
 # FraudAI
 
-Ranks motor insurance claims for fraud review, shows the connections behind each flag, and writes reports in which every statement points to its evidence. The system flags *potential* fraud. A person makes every decision.
+Ranks motor insurance claims for fraud review, shows the connections behind each flag, and makes reports in which every figure points to its evidence. The system flags *potential* fraud. A person makes every decision.
 
 **All the data is simulated.** A good result here shows that the method finds a pattern planted on purpose. It does not show that it catches real fraud.
 
-**Status:** stage 5 of 8 is complete. The claims graph, four signals, the ranking and locked evidence packs are built. On simulated data, connections between claims improved the ranking where a network effect was planted and added nothing where it was not. See the [results](docs/model-document.md). The investigator report works without an LLM. The other reports are not built yet.
+## Try it
+
+You need [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). You do not need Docker, passwords or an LLM key. From a copy of this repository:
+
+```
+uv run python -m fraudai.reports.demo
+```
+
+The first run downloads Python packages. The demo then:
+
+1. shows the results for both datasets
+2. checks that four evidence packs are unchanged, and refuses a copy with one number changed
+3. writes four investigator reports to `output/demo/`, to open in a browser
+
+It uses saved results and does not work out the ranking again. The full steps are below.
+
+## What it found
+
+The same method was tested on two simulated datasets with the same claims and connections. In one, fraud was made more likely near other fraud. In the other, it was not. A sound method should find that connections help in the first and not in the second.
+
+Share of the fraud found by checking the top 10% of claims. By chance it would be 10%.
+
+| Ranking | Effect planted | No effect |
+| --- | --- | --- |
+| Claim amount only | 11% | 11% |
+| Claim details | 36% | 24% |
+| Adding connections | 39% | 23% |
+| Adding connections and confirmed cases | **52%** | **22%** |
+
+- Most of the gain came from links to cases already confirmed as fraud. Here 80% of claims have a known answer. A real insurer would know far fewer, so its gain would probably be smaller.
+- These are averages over repeated tests on the development data. A second pair of datasets is sealed for one final test, which has not been run yet.
+- The [full results](docs/model-document.md) include the spread and the poor results.
+
+## How it works
+
+1. **Load:** check the claims, and refuse any file that could contain the answers.
+2. **Connect:** build a Neo4j graph of claims, garages, brokers and people.
+3. **Flag:** work out four signals. Each has a plain reason and a possible innocent explanation.
+4. **Rank:** put new claims in order with a simple model that leaves out age and gender.
+5. **Lock:** save the evidence for each listed claim with a fingerprint, so any change is noticed and an old flag can be rebuilt.
+6. **Report:** make a web page from the locked evidence.
+
+**Not built yet:** reports for claims handlers and auditors, LLM-written summaries with automatic checks, and the human review flow in n8n. The [roadmap](ROADMAP.md) shows progress.
 
 ## Why it starts with a negative result
 
 The first version used public healthcare claims. A rule agreed in advance said to build a graph only if connections between providers helped find labelled ones. They did not, so it was not built. The [results](docs/model-document.md) are kept, and the code is under the Git tag `healthcare-study`.
 
-The motor version tests the method where the answer is known: one dataset has a planted network effect and one does not. A sound method should find it in the first and nothing in the second.
+## Run everything
 
-## Run it
-
-You need Git, [Docker Desktop](https://www.docker.com/products/docker-desktop/) and [uv](https://docs.astral.sh/uv/).
+You also need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 1. Copy `.env.example` to `.env` and set two different passwords.
 2. Start the databases: `docker compose up -d --wait`
 3. Make the data, which takes a few minutes: `uv run python simulator/make_data.py`
 4. Load the graph: `uv run python -m fraudai.graph.load`
-5. Run the tests: `uv run pytest`
+5. Compare the rankings: `uv run python -m fraudai.ranking.compare`
+6. Save a run and its evidence packs: `uv run python -m fraudai.audit.store`
+7. Make a report, using the run number from step 6: `uv run python -m fraudai.reports.render RUN 46_network/2692_11`
+8. Run the tests: `uv run pytest`
 
 ## Read more
 

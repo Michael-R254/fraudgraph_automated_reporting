@@ -18,6 +18,8 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      # Before .env and the databases exist, because the demo must not need them.
+      - run: uv run python -m fraudai.reports.demo
       # Placeholder passwords are fine here: the computer is deleted afterwards.
       - run: cp .env.example .env
       - run: docker compose up -d --wait

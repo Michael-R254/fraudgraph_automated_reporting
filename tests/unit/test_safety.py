@@ -19,6 +19,7 @@ def run(*command):
         "data/raw/claims.csv",
         "data/labels/labels.csv",
         "data/processed/claims.parquet",
+        "data/sample/claims.csv",
         "downloads/claims.csv",
         "output/reports/report.html",
     ],

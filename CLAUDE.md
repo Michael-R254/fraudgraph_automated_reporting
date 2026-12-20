@@ -62,6 +62,7 @@ Run these from the project folder.
 
 | Job | Command |
 | --- | --- |
+| Run the demo (no databases or `.env` needed) | `uv run python -m fraudai.reports.demo` |
 | First-time setup | Copy `.env.example` to `.env`, set both passwords, then `uv sync` |
 | Make or recheck the data (about 3 minutes) | `uv run python simulator/make_data.py` |
 | Load and check the claims | `uv run python -m fraudai.ingest.load` |

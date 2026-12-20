@@ -4,11 +4,13 @@
 !.env.example
 kaggle.json
 
-# Data: nothing inside data/ is committed except the empty-folder markers.
-# data/sample/ stays ignored until the demo sample is made and approved (task 8.1).
+# Data: nothing inside data/ is committed except the empty-folder markers
+# and the two small files the demo needs (decision 41).
 /data/**
 !/data/*/
 !/data/*/.gitkeep
+!/data/sample/packs.json
+!/data/sample/comparison.csv
 
 # Original downloads, and files saved in the wrong place by accident
 /downloads/

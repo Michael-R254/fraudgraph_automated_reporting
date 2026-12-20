@@ -4,15 +4,14 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 19 December 2026, after task 6.1.
+Updated 20 December 2026, after task 8.1.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 5, and task 6.1.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 5, and tasks 6.1 and 8.1. That completes the smallest version to show an employer.
 - **Next, in this order:**
-  1. Push the task 6.1 commit, if GitHub does not have it yet and the owner approves.
-  2. Save a new permanent run with `uv run python -m fraudai.audit.store`, once the owner approves. Do it after the commit, or the run is marked as impossible to rebuild.
-  3. Propose the design for task 8.1, the README and demo. It is the last piece of the smallest version.
-  4. Then tasks 6.2 to 6.4. Task 6.4 needs the owner's LLM provider, monthly limit and key.
-- **On GitHub:** everything up to the end of stage 5. The owner still needs to confirm that the GitHub checks passed for the motor version.
+  1. Push the task 8.1 commit, if GitHub does not have it yet and the owner approves.
+  2. The owner decides how employers will see the project: make the repository public, or invite people.
+  3. Tasks 6.2 to 6.4. Task 6.4 needs the owner's LLM provider, monthly limit and key.
+- **On GitHub:** everything up to task 6.1. The owner still needs to confirm that the GitHub checks passed for the motor version.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -25,6 +24,8 @@ Updated 19 December 2026, after task 6.1.
 - The simulator plants its effect through connections two steps away: claims that share a garage, broker, policyholder or other person.
 - Most claims on the review list have no signal flagged, because the ranking also uses claim details. Evidence packs also hold the model's main reasons, and the reports must show them.
 - Runs 1 and 2 are saved in Postgres from commit `4b624b9`. Installing Jinja2 changed `uv.lock`, so they can only be rebuilt from that commit.
+- Runs 21 and 22 are saved from commit `3452916`, with the same packs. They can be rebuilt until the ranking code or `uv.lock` changes, which adding FastAPI in task 7.1 will do. The numbers jump because tests use up run numbers.
+- The demo has no "could not check" example, because none of the 294 saved packs has one.
 - The investigator report suggests only one check when no signal is flagged, which is most claims. Some reasons also read oddly, such as more connections lowering a score. Ask about both in the reader test (task 8.4).
 
 **How we work**
@@ -45,7 +46,7 @@ Target: 31 December 2026, at 2 hours a day. From 19 December that is 13 sessions
 | 4. Signals and ranking **[MIN]** | Done (planned as 4) | 12 | Done |
 | 5. Lock the evidence **[MIN]** | Done (planned as 3) | 15 | Done |
 | 6, first part: investigator report without an LLM **[MIN]** | Done (planned as 2) | 17 | Done |
-| 8, one task brought forward: README and demo **[MIN]** | 1 | 18 | 9 |
+| 8, one task brought forward: README and demo **[MIN]** | Done (planned as 1) | 18 | 9 |
 | **Smallest version to show an employer** | **18** | | **9 sessions** |
 | Rest of 6: other reports, checks, LLM | 4 | 22 | 10 to 11 |
 | 7. Connect n8n | 4 | 26 | 12 to 13 |
@@ -194,7 +195,7 @@ Paths starting `signals/` and `ranking/` are inside `src/fraudai/`.
 **Goal:** record every result honestly and make the project easy to try.
 **You can demonstrate:** a five-minute walk from data to decision.
 
-- [ ] **8.1 README and one-command demo (1 h) [MIN].** Files: `README.md`, `data/sample/`. Depends on: 6.1. Done when: the demo runs from a fresh copy. It must say the data is simulated.
+- [x] **8.1 README and one-command demo (1 h) [MIN].** Files: `README.md`, `data/sample/`, `src/fraudai/reports/demo.py`. Depends on: 6.1. Done when: the demo runs from a fresh copy. It must say the data is simulated.
 - [ ] **8.2 Open the final pair once (1 h) [F4].** Files: `ranking/final_test.py`, `docs/model-document.md`. Depends on: every signal and setting being frozen. Done when: the result is recorded, whatever it is.
 - [ ] **8.3 Check 100 sentences by hand (2 h) [F7].** Files: `docs/results.md`. Depends on: 6.4.
 - [ ] **8.4 Reader test and write-up (2 h, plus readers' time).** Files: `docs/results.md`, `docs/dpia-mock.md`, `docs/learning/stage-8.md`. Depends on: 5 to 8 readers.
