@@ -4,14 +4,14 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 20 December 2026, after task 6.4.
+Updated 20 December 2026, at the end of stage 6.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 6, and task 8.1. Task 8.1 completed the smallest version to show an employer.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 6, and task 8.1. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
 - **Next, in this order:**
-  1. Push the task 6.4 commit, if GitHub does not have it yet and the owner approves.
+  1. The owner confirms that the GitHub checks passed for commit `7b8bea0` (task 6.4).
   2. The owner decides how employers will see the project: make the repository public, or invite people.
-  3. Stage 7, starting with task 7.1. Adding FastAPI changes `uv.lock`, so runs 21 and 22 can then only be rebuilt from an earlier commit.
-- **On GitHub:** everything up to task 6.3. The owner confirmed that the GitHub checks passed for it.
+  3. Propose the design for task 7.1, the small API. Adding FastAPI changes `uv.lock`, so runs 21 and 22 can then only be rebuilt from an earlier commit.
+- **On GitHub:** everything up to task 6.4. The owner confirmed that the GitHub checks passed up to task 6.3.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -36,7 +36,7 @@ Updated 20 December 2026, after task 6.4.
 
 **How we work**
 
-- Commit and push only after the owner approves. `START_PROMPT.md` stays on the owner's computer and is never committed.
+- Commit and push only after the owner approves. `START_PROMPT.md` and `HANDOVER.md` stay on the owner's computer and are never committed.
 - The GitHub repository is private, so the owner checks the Actions page.
 - Run the unit tests, database tests and style checks at the same time to save waiting.
 
