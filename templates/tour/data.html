@@ -1,0 +1,18 @@
+{% extends "tour/base.html" %}
+{% block body %}
+{% set network, plain = totals.datasets["46_network"], totals.datasets["46_no_network"] %}
+<p>There is no real data here. A published research simulator made the claims, the people and businesses on them, and which claims count as fraud. Using simulated data means nobody's privacy is at risk, and we know the right answers, so we can measure the method.</p>
+<p>The simulator made a <strong>pair</strong> of datasets from the same claims. In one, fraud was made more likely near other fraud: the <em>network</em> effect. In the other, it was not. If connections help only where the effect was planted, the method is finding the pattern, not noise.</p>
+<h2>What was made (seed 46, the development pair)</h2>
+<div class="wide"><table>
+  <thead><tr><th></th><th>Effect planted</th><th>No effect</th></tr></thead>
+  <tr><td>Claims</td><td class="n">{{ network.claims|shown }}</td><td class="n">{{ plain.claims|shown }}</td></tr>
+  {% for kind, count in network.links.items() %}
+  <tr><td>Links to a {{ kind|lower }}</td><td class="n">{{ count|shown }}</td><td class="n">{{ plain.links[kind]|shown }}</td></tr>
+  {% endfor %}
+  <tr><td>Claims the simulator marked as fraud</td><td class="n">{{ network.fraud_claims|shown }} ({{ "%.1f"|format(100 * network.fraud_claims / network.claims) }}%)</td><td class="n">{{ plain.fraud_claims|shown }} ({{ "%.1f"|format(100 * plain.fraud_claims / plain.claims) }}%)</td></tr>
+</table></div>
+<p>A second pair, seed 49, was kept sealed until the very end and opened once, like an exam paper. Its result is in step 4.</p>
+<h2>The answers are kept apart</h2>
+<p>The fraud answers sit in a separate folder. Only the code that trains and scores the ranking may open them, and a test fails if any other code tries. They never enter the graph database.</p>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "tour/base.html" %}
+{% block body %}
+<p>Before any report is written, code gathers every fact about a claim into an <em>evidence pack</em> and locks it with a fingerprint: a short code worked out from the exact contents. Change one character and the fingerprint no longer matches. Every report, and any sentence a language model writes, must come from a locked pack.</p>
+<h2>The saved packs are unchanged</h2>
+<div class="live">
+  <p>All {{ packs|length }} saved packs in this tour match their fingerprints: {{ packs|join(", ") }}.</p>
+  <p class="when">This ran when the tour was built, on {{ built }}.</p>
+</div>
+<h2>A changed pack is refused</h2>
+<div class="live">
+  <p>A copy of claim {{ pack.claim[0].value }}'s pack had 1 added to the claim amount, and nothing else changed. Reading it stopped with this message:</p>
+  <pre>{{ changed }}</pre>
+  <p class="when">This ran when the tour was built, on {{ built }}.</p>
+</div>
+<p>This is why an auditor can trust a report months later: the facts it shows are the facts that were locked when the claim was flagged.</p>
+{% endblock %}

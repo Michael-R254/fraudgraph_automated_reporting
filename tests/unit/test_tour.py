@@ -1,9 +1,13 @@
 """The tour's sample files are in Git, so they must hold totals only (decision 54)."""
 
+import html
 import json
 import re
 
-from fraudai.reports.tour import RUN, SAMPLE
+import neo4j
+import psycopg
+
+from fraudai.reports.tour import RUN, SAMPLE, STEPS, build
 
 ANSWER_COLUMNS = {"Fraud", "Criminal", "ExpertJudgement", "fraudScore"}
 
@@ -41,3 +45,30 @@ def test_the_run_record_has_no_data_rows():
         *("run_id", "dataset", "data_fingerprint", "answers_fingerprint", "settings"),
         *("code_version", "unsaved_code", "saved"),
     }
+
+
+def test_the_tour_builds_without_databases_and_every_page_keeps_the_rules(tmp_path, monkeypatch):
+    def refuse(*arguments, **options):
+        raise AssertionError("the tour must not need a database")
+
+    monkeypatch.setattr(psycopg, "connect", refuse)
+    monkeypatch.setattr(neo4j.GraphDatabase, "driver", refuse)
+    build(tmp_path)
+    pages = {path.name: path.read_text("utf-8") for path in tmp_path.glob("*.html")}
+    assert set(pages) == {f"{name}.html" for name in STEPS}
+    for name, page in pages.items():
+        assert "simulated" in page, name
+        assert "Page built on" in page, name
+        assert not re.search(r"fraudulent|guilty|reject", page, re.IGNORECASE), name
+        for link in re.findall(r'href="([^"]+)"', page):
+            assert (tmp_path / link).is_file(), f"{name} links to {link}, which does not exist"
+
+
+def test_the_live_steps_really_run(tmp_path):
+    build(tmp_path)
+    loading = html.unescape((tmp_path / "loading.html").read_text("utf-8"))
+    assert "Unknown columns could hold the answers: ['Fraud']" in loading
+    assert "<td>Example, Sam</td><td>Person 0001</td>" in loading
+    assert "<td>Fixwell Motors</td><td>Garage N01</td>" in loading
+    locking = (tmp_path / "locking.html").read_text("utf-8")
+    assert "46_network/3120_12 version 1 was changed after locking" in locking

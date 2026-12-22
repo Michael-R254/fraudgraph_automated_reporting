@@ -1,0 +1,18 @@
+{% extends "tour/base.html" %}
+{% block body %}
+<p>FraudAI puts motor insurance claims in order, so the ones most worth a closer look reach a person first. For each claim on the list it writes a report that shows its evidence, and it lets a person record what they decide.</p>
+<p>This tour follows one claim, <strong>{{ pack.claim[0].value }}</strong>, from the moment the data was made to a person's decision. It takes about five minutes. Nothing needs installing.</p>
+<h2>The nine steps</h2>
+<ol>
+  {% for file, title in steps.items() %}<li><a href="{{ file }}.html">{{ title }}</a></li>
+  {% endfor %}
+  {% for title in ["The case", "The review", "The outcomes", "What it showed"] if title not in steps.values() %}<li>{{ title }} <em>(being built)</em></li>
+  {% endfor %}
+</ol>
+<h2>Three rules the system never breaks</h2>
+<ul>
+  <li><strong>It flags, a person decides.</strong> A high place on the list is a reason to look, never a verdict.</li>
+  <li><strong>Code works out every number.</strong> An optional language model may only reword facts that code has locked.</li>
+  <li><strong>The answers stay out.</strong> The simulator knows which claims it made fraud. Those answers never enter the database the system searches.</li>
+</ul>
+{% endblock %}

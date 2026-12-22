@@ -13,6 +13,7 @@ from sklearn.model_selection import StratifiedGroupKFold
 from fraudai.settings import ROOT, Settings
 
 ANSWERS = ROOT / "data" / "labels" / "motor"
+ANSWER = "Fraud"  # the column that says whether the simulator made a claim fraud
 
 
 def _answers_file(
@@ -38,8 +39,8 @@ def read_answers(
 ) -> pd.Series:
     """True means fraud in the simulated data. One answer per claim, in ClaimID order."""
     path = _answers_file(seed, kind, settings, folder, final)
-    table = pd.read_csv(path, usecols=["ClaimID", "Fraud"], dtype=str)
-    answers = table.set_index("ClaimID")["Fraud"].sort_index()
+    table = pd.read_csv(path, usecols=["ClaimID", ANSWER], dtype=str)
+    answers = table.set_index("ClaimID")[ANSWER].sort_index()
     if not answers.index.is_unique or set(answers.index) != set(claim_ids):
         raise ValueError(f"{path.name} does not have exactly one answer for each claim")
     if not answers.isin(["TRUE", "FALSE"]).all():

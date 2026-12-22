@@ -1,0 +1,19 @@
+{% extends "tour/base.html" %}
+{% block body %}
+<p>A model gives each new claim a score from 0 to 1, used only to put claims in order. The top 10% go to a person. Four rankings were compared, each adding more information, so we can see what each part adds.</p>
+<h2>How much of the fraud is in the top 10%?</h2>
+<p>By chance it would be 10%. The development pair was used to build the method. The final pair was sealed until the end and opened once, with the rules written down first.</p>
+<div class="wide"><table>
+  <thead><tr><th>Ranking</th><th>Effect planted: development</th><th>Effect planted: final</th><th>No effect: development</th><th>No effect: final</th></tr></thead>
+  {% for name, row in development.items() %}
+  <tr><td>{{ name }}</td>
+    {% for value in [row.network, final[name].network, row.no_network, final[name].no_network] %}
+    <td><span class="bar" style="width: {{ (value * 6)|round(1) }}rem"></span>{{ "%.0f"|format(100 * value) }}%</td>
+    {% endfor %}</tr>
+  {% endfor %}
+</table></div>
+<p>Connections helped only where the effect was planted, which is what a working method should do. On the final pair the gain was smaller: the PR-AUC rose by {{ "%+.3f"|format(totals.final_test.network["PR-AUC gain"]) }} with the effect, against {{ "%+.3f"|format(totals.final_test.no_network["PR-AUC gain"]) }} without it. (PR-AUC measures how well fraud is placed near the top of the list.) Most of the help came from links to claims already confirmed, not from links alone.</p>
+<h2>Where claim {{ pack.claim[0].value }} landed</h2>
+<p>It was number <strong>{{ ranking.K1|shown }}</strong> of {{ ranking.K3|shown }} new claims. The top {{ ranking.K4|shown }} were sent to a person for review, so it was among them.</p>
+<p>This shows the method finds a pattern that was planted in simulated data. It does not show that it would catch real fraud.</p>
+{% endblock %}

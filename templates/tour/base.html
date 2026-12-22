@@ -1,0 +1,54 @@
+{#- What every tour page shares. Links are relative, so the folder still works when zipped. -#}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>FraudAI tour, step {{ number }}: {{ title }}</title>
+<style>
+  /* The same colours and fonts as the reports. Colour always comes with words. */
+  :root {
+    --ink: #1b2a3a; --slate: #586776; --rule: #d9dfe6; --desk: #eef1f4; --paper: #fff;
+    --flag: #a15c07; --flag-tint: #fcf6ec; --ok: #2f6b3a; --ok-tint: #eef6ef;
+    --label: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.55 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--desk); margin: 0; padding: 2rem 1rem; font-variant-numeric: tabular-nums; }
+  main { background: var(--paper); max-width: 54rem; margin: 0 auto; padding: 2rem 3rem 2.5rem; border: 1px solid var(--rule); }
+  h1, h2, th, .step, nav { font-family: var(--label); }
+  .banner { margin: 0 0 1.2rem; padding: .4rem .8rem; background: var(--desk); color: var(--slate); font-size: .92rem; }
+  .step { color: var(--slate); margin: 0; }
+  h1 { font-size: 2rem; font-weight: 600; line-height: 1.15; margin: .1rem 0 1rem; }
+  h2 { font-size: 1.2rem; font-weight: 600; margin: 2rem 0 .6rem; padding-bottom: .3rem; border-bottom: 1px solid var(--rule); }
+  p, li { max-width: 46rem; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
+  th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); }
+  thead th { font-weight: 600; font-size: .9rem; color: var(--slate); border-bottom: 2px solid var(--rule); }
+  td.n { text-align: right; }
+  .live { border-left: 6px solid var(--ok); background: var(--ok-tint); padding: .7rem 1rem; margin: 1rem 0; }
+  .live .when { color: var(--slate); font-size: .9rem; margin: .3rem 0 0; }
+  code, pre { font: .85rem ui-monospace, Consolas, monospace; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); padding: .5rem .7rem; margin: .4rem 0; }
+  .bar { display: inline-block; height: .7rem; background: var(--ink); vertical-align: middle; margin-right: .4rem; }
+  svg { width: 100%; height: auto; }
+  nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  nav a { color: var(--ink); font-weight: 600; }
+  .made { color: var(--slate); font-size: .85rem; margin-top: 1rem; }
+  @media (max-width: 40rem) { body { padding: 0; } main { padding: 1.5rem 1.1rem; border: 0; } }
+</style>
+</head>
+<body>
+<main>
+<p class="banner">All data is simulated. The system puts claims in order for review. A person decides what happens to every claim.</p>
+<p class="step">Step {{ number }} of 9</p>
+<h1>{{ title }}</h1>
+{% block body %}{% endblock %}
+<nav>
+  <span>{% if back %}<a href="{{ back }}.html">&larr; Back: {{ steps[back] }}</a>{% endif %}</span>
+  <span>{% if next %}<a href="{{ next }}.html">Next: {{ steps[next] }} &rarr;</a>{% endif %}</span>
+</nav>
+<p class="made">Page built on {{ built }} from saved results.</p>
+</main>
+</body>
+</html>
