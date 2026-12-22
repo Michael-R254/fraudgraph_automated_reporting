@@ -4,13 +4,14 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 22 December 2026, during task 7.3.
+Updated 22 December 2026, at the end of stage 7.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 6, and tasks 7.1, 7.2 and 8.1. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 7, and task 8.1. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
 - **Next, in this order:**
-  1. Finish task 7.3: save a new pair of permanent runs (decision 45), record one real decision on it, and write `docs/learning/stage-7.md`.
+  1. Ask the owner the three stage 7 questions.
+  2. Stage 8: open the final pair once (task 8.2), check 100 sentences by hand (8.3), then the reader test (8.4).
 - **Still to decide:** how employers will see the project. Make the repository public, or invite people.
-- **GitHub checks:** the owner confirmed that they passed up to commit `a954d77`, task 7.2.
+- **GitHub checks:** the owner confirmed that they passed up to commit `a954d77`, task 7.2. Not yet confirmed for `81e42d2`, task 7.3.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -23,6 +24,7 @@ Updated 22 December 2026, during task 7.3.
 - The simulator plants its effect through connections two steps away: claims that share a garage, broker, policyholder or other person.
 - Most claims on the review list have no signal flagged, because the ranking also uses claim details. Evidence packs also hold the model's main reasons, and the reports must show them.
 - Runs 1 and 2 are saved in Postgres from commit `4b624b9`. Installing Jinja2 changed `uv.lock`, so they can only be rebuilt from that commit.
+- Runs 104 and 105 are saved from commit `81e42d2`, with the same 294 packs. Both were rebuilt exactly. Run 104 holds the stage 7 proof: decisions D2 (confirm), D3 (dismiss) and D4 (request more information), with notes marked "Practice". Use these runs from now on. Task 8.2 will add ranking code, so they will then only rebuild from an earlier commit.
 - Runs 21 and 22 are saved from commit `3452916`, with the same packs. Task 7.1 changed `uv.lock` and added code, so they can only be rebuilt from commits `3452916` to `4ef7977`. Reports can still be made from them. The numbers jump because tests use up run numbers.
 - Keep new report code in `src/fraudai/reports`. A change to the rest of `src`, such as `audit/store.py`, stops saved runs from being rebuilt by the newest code. Task 8.2 will do this to the new pair too.
 - The checker cannot judge meaning. A known miss is written down as a test: a false sentence with a real ID. Look for this in task 8.3.
@@ -192,7 +194,7 @@ Paths starting `signals/` and `ranking/` are inside `src/fraudai/`.
 
 - [x] **7.1 Small API (1 h) [F9].** Files: `api/main.py`. Depends on: stage 6. Done when: a report can be fetched.
 - [x] **7.2 Learn and start n8n (1 h).** Files: `docker-compose.yml`. Depends on: 7.1. Done when: n8n can call the API.
-- [ ] **7.3 Review and decision flow (2 h) [F9, F10].** Files: `n8n/workflows/review.json`, `audit/decisions.py`, `docs/learning/stage-7.md`. Depends on: 7.2, 5.2. Done when: all three decisions are recorded, and sending one twice stores it once.
+- [x] **7.3 Review and decision flow (2 h) [F9, F10].** Files: `n8n/workflows/review.json`, `audit/decisions.py`, `docs/learning/stage-7.md`. Depends on: 7.2, 5.2. Done when: all three decisions are recorded, and sending one twice stores it once.
 
 **Pass/fail check:** the audit log shows one case from start to decision.
 
