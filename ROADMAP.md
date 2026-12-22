@@ -4,10 +4,10 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 22 December 2026, after stage 8.
+Updated 22 December 2026, after stage 8, with stage 9 agreed.
 
 - **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 8. Task 8.3 was done by the assistant, and RQ3 in task 8.4 was designed but not run: see below. Stage 8's pass check is met: `docs/results.md` has a result for every hoped-for outcome in SPEC.md. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
-- **Next:** no stage is planned. The open items below can be done in any order.
+- **Next:** stage 9, a guided tour for recruiters (decision 54), starting with task 9.1. The open items below can be done in any order.
 - **Still open:** the three stage 8 questions for the owner, from `docs/learning/stage-8.md`, skipped at the owner's choice. RQ3, the reader test. It was designed but not run, at the owner's choice (decision 53). The pages and sheets are ready, so it can be run later as decision 51 or 52 describes. Also still open: the hand check of 100 sentences that SPEC.md asks for. Task 8.3 was marked by the assistant at the owner's choice (decision 50): 98 of 101 supported. The owner's sheet, `output/sentence_check/sheet.csv`, is still empty, and can be filled in and scored later with `sentence_check score`.
 - **Still to decide:** how employers will see the project. Make the repository public, or invite people.
 - **GitHub checks:** commits `81e42d2` and `9bdbe02` failed, because a test expected the wrong answer from an empty database. The owner confirmed that the fix, `dd33552`, passed.
@@ -64,6 +64,7 @@ Target: 31 December 2026, at 2 hours a day. From 19 December that is 13 sessions
 | Rest of 6: other reports, checks, LLM | Done (planned as 4) | 22 | 10 to 11 |
 | 7. Connect n8n | 4 | 26 | 12 to 13 |
 | Rest of 8: final test, sentence checks, reader test | 5 | 31 | January |
+| 9. Guided tour for recruiters | 4 to 5 | 36 | After stage 8 |
 
 - The smallest version leaves four spare sessions. Stages 6 and 7 also fit by 31 December, but only with no days off.
 - **If time runs short:** stop after stage 4 (12 hours) and publish the results.
@@ -216,6 +217,26 @@ Paths starting `signals/` and `ranking/` are inside `src/fraudai/`.
 **Pass/fail check:** `docs/results.md` has a result for every outcome in the spec.
 
 **Be able to explain:** your headline result, its biggest weakness and what you would do next.
+
+---
+
+## Stage 9: a guided tour for recruiters (4 to 5 hours)
+
+**Goal:** let someone with no tools see the whole system, from the simulator to a person's decision, in about five minutes.
+**You can demonstrate:** one command opening a tour in the browser, and the same folder working from a zip.
+
+Agreed in decision 54. The tour only shows the system: it adds no fraud logic, and its code lives in `src/fraudai/reports`.
+
+- [ ] **9.1 Sample files (1 h).** Add run 104's record and a summary of counts and final results to `data/sample/`, with the code that makes them. Files: `data/sample/`, `src/fraudai/reports/tour.py`. Depends on: decision 54. Done when: the files are made by code, hold totals only, and a test checks that no claim's answer is in them.
+- [ ] **9.2 Steps 1 to 5 (1 h).** Start, making the data, loading it (live: an answer column refused, names replaced by codes, a drawing of the graph), ranking, and locking the evidence (live: a changed pack refused). Files: `templates/tour/`, `reports/tour.py`. Depends on: 9.1. Done when: the live steps really run, and each page shows when it was built.
+- [ ] **9.3 Steps 6 to 9 (1.5 h).** The case (claim 3120_12), the redrawn review form, the four outcomes (confirm, dismiss, request more information, a change of mind) with the auditor report for each, and what it showed. Files: `templates/tour/`, `reports/tour.py`. Depends on: 9.2. Done when: every replayed decision says "Demo replay, not saved", and nothing is written to a database.
+- [ ] **9.4 Open it and write it up (1 h).** Open the tour in the browser, except on GitHub's computer. Update the README and the GitHub check. Files: `reports/demo.py`, `README.md`, `.github/workflows/ci.yml`, `docs/learning/stage-9.md`. Depends on: 9.3. Done when: the pass check below passes.
+
+**Tests:** every link leads to a page that exists; every page says the data is simulated; no page calls a claim fraudulent; replayed decisions are labelled and never saved; the tour builds with no databases running.
+
+**Pass/fail check:** on a fresh copy, `uv run python -m fraudai.reports.demo` builds the tour and opens it, and `uv run pytest tests/unit` passes. Whether a recruiter gets through it in five minutes needs someone other than the owner; if nobody is available, it is recorded as open.
+
+**Be able to explain:** why the review step is a replay; how the tour avoids making fake records look real; why the tour adds no fraud logic.
 
 ---
 
