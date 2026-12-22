@@ -48,7 +48,7 @@ Share of the fraud found by checking the top 10% of claims. By chance it would b
 
 A small LLM on your own computer can add a short summary. Code chooses what it must cover and blocks any sentence that does not match the evidence. The reports work without it. [What we found](docs/learning/stage-6.md) includes its limits.
 
-**Not built yet:** the human review flow in n8n. The [roadmap](ROADMAP.md) shows progress.
+**Not built yet:** the human review flow. n8n is running and can fetch a report, but a reviewer cannot record a decision yet. The [roadmap](ROADMAP.md) shows progress.
 
 ## Why it starts with a negative result
 
@@ -59,7 +59,7 @@ The first version used public healthcare claims. A rule agreed in advance said t
 You also need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 1. Copy `.env.example` to `.env` and set two different passwords.
-2. Start the databases: `docker compose up -d --wait`
+2. Start the databases: `docker compose up -d --wait neo4j postgres`
 3. Make the data, which takes a few minutes: `uv run python simulator/make_data.py`
 4. Load the graph: `uv run python -m fraudai.graph.load`
 5. Compare the rankings: `uv run python -m fraudai.ranking.compare`

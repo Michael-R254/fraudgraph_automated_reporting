@@ -1,6 +1,6 @@
 # Start everything:  docker compose up -d --wait
 # Stop, keep data:   docker compose down
-# n8n and the Python API are added in the stages that need them.
+# The Python API runs outside Docker:  uv run python -m fraudai.api.main
 name: fraudai
 
 services:
@@ -38,6 +38,30 @@ services:
       timeout: 5s
       retries: 24
 
+  n8n:
+    image: n8nio/n8n:3.6.8
+    environment:
+      # No usage reports, update checks or online template library.
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+    ports:
+      - "127.0.0.1:5678:5678" # open http://localhost:5678
+    # Its own network, so it cannot contact the databases by name. It uses the API instead.
+    networks:
+      - n8n
+    volumes:
+      - n8n_data:/home/node/.n8n # the login, the workflows and the key that protects saved secrets
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:5678/healthz/readiness || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+networks:
+  n8n:
+
 volumes:
   neo4j_data:
   postgres_data:
+  n8n_data:

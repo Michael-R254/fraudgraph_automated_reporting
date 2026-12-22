@@ -22,5 +22,5 @@ jobs:
       - run: uv run python -m fraudai.reports.demo
       # Placeholder passwords are fine here: the computer is deleted afterwards.
       - run: cp .env.example .env
-      - run: docker compose up -d --wait
+      - run: docker compose up -d --wait neo4j postgres # no test needs n8n
       - run: uv run pytest

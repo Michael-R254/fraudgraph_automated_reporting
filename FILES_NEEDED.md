@@ -17,7 +17,7 @@ The Kaggle healthcare files are no longer needed by the current version. Only th
 
 ## Needed later
 
-- [ ] **n8n owner login** (required, stage 7)
+- [x] **n8n owner login** (required, stage 7). Created and tested after a restart
   - Why: n8n runs on your computer and asks you to create a login on first use.
   - Where from: you choose it.
   - Save to: your password manager.

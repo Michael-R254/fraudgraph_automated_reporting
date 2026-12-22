@@ -68,7 +68,8 @@ Run these from the project folder.
 | Load and check the claims | `uv run python -m fraudai.ingest.load` |
 | Score the baselines | `uv run python -m fraudai.ranking.baseline` |
 | Run the stage 2 connection test | `uv run python -m fraudai.ranking.quick_links` |
-| Start the databases | `docker compose up -d --wait` |
+| Start the databases and n8n | `docker compose up -d --wait` |
+| Open n8n (the review flow) | http://localhost:5678 |
 | Load the graph (databases must be running) | `uv run python -m fraudai.graph.load` |
 | Check the graph against the files | `uv run python -m fraudai.graph.checks` |
 | Compare the rankings and write the review list (databases must be running) | `uv run python -m fraudai.ranking.compare` |
@@ -84,4 +85,4 @@ Run these from the project folder.
 | Check code style | `uv run ruff check .` and `uv run ruff format --check .` |
 | Fix code layout | `uv run ruff format .` |
 
-Never run `docker compose down -v` without asking. It deletes everything in both databases.
+Never run `docker compose down -v` without asking. It deletes everything in both databases and in n8n, including its login and workflows.

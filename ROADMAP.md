@@ -4,14 +4,13 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 20 December 2026, after task 7.1.
+Updated 22 December 2026, after task 7.2.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 6, and tasks 7.1 and 8.1. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 6, and tasks 7.1, 7.2 and 8.1. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
 - **Next, in this order:**
-  1. Task 7.2: learn and start n8n. Check its size first, because the C: drive is nearly full.
-  2. Task 7.3: the review and decision flow. Then save a new pair of permanent runs (decision 45).
+  1. Task 7.3: the review and decision flow. Then save a new pair of permanent runs (decision 45).
 - **Still to decide:** how employers will see the project. Make the repository public, or invite people.
-- **GitHub checks:** the owner confirmed that they passed up to commit `4ef7977`, the end of stage 6.
+- **GitHub checks:** the owner confirmed that they passed up to commit `59c1549`, task 7.1.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -30,6 +29,7 @@ Updated 20 December 2026, after task 7.1.
 - LLM settings are in `reports/llm.py`, not `config/settings.yaml`, because changing the settings code would stop earlier runs from being rebuilt.
 - Summaries are accurate but add little to the supplied wording, and are not saved in Postgres. Ask readers about them in task 8.4.
 - The auditor report says that human decisions are not recorded yet. Task 7.3 must change that.
+- n8n 3.6.8 runs in Docker, on its own network, and is open only to this computer. Its image is 2 GB, kept with Docker's files on E:. The owner's practice workflow, `Practise : Fetch a Report`, is not in Git. Start the API before using it, or n8n shows a refused connection.
 - The API has no key, because it only reads. Task 7.3 will let it save decisions, so it needs a secret key then. Also decide whether to record the summary a reviewer saw, because summaries are not saved.
 - The demo makes investigator reports only, because its sample has no run record.
 - The demo has no "could not check" example, because none of the 294 saved packs has one.
@@ -189,7 +189,7 @@ Paths starting `signals/` and `ranking/` are inside `src/fraudai/`.
 **You can demonstrate:** one case going from data to decision.
 
 - [x] **7.1 Small API (1 h) [F9].** Files: `api/main.py`. Depends on: stage 6. Done when: a report can be fetched.
-- [ ] **7.2 Learn and start n8n (1 h).** Files: `docker-compose.yml`. Depends on: 7.1. Done when: n8n can call the API.
+- [x] **7.2 Learn and start n8n (1 h).** Files: `docker-compose.yml`. Depends on: 7.1. Done when: n8n can call the API.
 - [ ] **7.3 Review and decision flow (2 h) [F9, F10].** Files: `n8n/workflows/review.json`, `audit/decisions.py`, `docs/learning/stage-7.md`. Depends on: 7.2, 5.2. Done when: all three decisions are recorded, and sending one twice stores it once.
 
 **Pass/fail check:** the audit log shows one case from start to decision.
