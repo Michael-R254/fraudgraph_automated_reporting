@@ -29,6 +29,7 @@ from fraudai.signals import COULD_NOT_CHECK, FLAGGED
 
 OUTPUT = ROOT / "output" / "reports"
 KINDS = ("investigator", "handler", "auditor")
+GENERIC = "generic"  # only for the reader test (decision 51), so main does not make it
 MAIN_FACTS = {"Claim amount", "Car value", "Type of cover", "Garage", "Broker"}
 
 
@@ -131,7 +132,7 @@ def report(
     decisions: list[dict] | None = None,
 ) -> str:
     """One report as a web page. A pack changed after locking is refused."""
-    if kind not in KINDS:
+    if kind not in (*KINDS, GENERIC):
         raise ValueError(f"there is no {kind} report")
     if kind == "auditor" and run is None:
         raise ValueError("the auditor report needs the record of the run")

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "parts.html" as parts %}
+{#- The reader test's generic version (decision 51): every fact of the pack as one plain list,
+    the same for every reader. No suggested checks, no next action, no order chosen for a reader. -#}
+{% block rest %}
+<section>
+  <h2>Claim facts</h2>
+  {{ parts.facts(pack.claim + pack.ranking) }}
+</section>
+
+<section>
+  <h2>Details that moved the score</h2>
+  {{ parts.reasons(pack.reasons) }}
+</section>
+
+<section>
+  <h2>Signals</h2>
+  <div class="wide"><table>
+    <thead><tr><th>ID</th><th>Signal</th><th>Result</th><th>Detail</th><th>Possible innocent explanation</th></tr></thead>
+    <tbody>
+    {% for s in pack.signals %}<tr class="{{ s.status|replace(' ', '-') }}"><td class="id">{{ s.id }}</td><td>{{ s.name }}</td><td class="status" data-fact="{{ s.id }}.status">{{ s.status|capitalize }}</td><td data-fact="{{ s.id }}.reason">{{ s.reason }}</td><td data-fact="{{ s.id }}.innocent">{{ s.innocent_explanation }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Connected claims</h2>
+  {{ parts.connection_table(connections) }}
+</section>
+
+<section>
+  <h2>What we could not check</h2>
+  {{ parts.gap_list(pack.gaps) }}
+</section>
+<p>Evidence pack {{ locked.pack_id }}, version {{ locked.version }}.</p>
+{% endblock %}

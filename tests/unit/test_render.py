@@ -6,7 +6,7 @@ import pytest
 
 from fraudai.evidence.pack import INPUTS, NOTES, SIGNALS, lock
 from fraudai.reports.demo import sample_packs
-from fraudai.reports.render import KINDS, report, save, shown
+from fraudai.reports.render import GENERIC, KINDS, report, save, shown
 from fraudai.settings import load_settings
 
 RUN = {
@@ -92,7 +92,7 @@ def figures(html):
 
 
 def check_shared_figures(locked, run):
-    """Every figure in all three reports is the one in the pack, so they also match each other."""
+    """Every figure in every report is the one in the pack, so they also match each other."""
     pack = locked.read()
     wanted = {f["id"]: {shown(f["value"])} for f in pack["claim"] + pack["ranking"]}
     for r in pack["reasons"]:
@@ -103,8 +103,9 @@ def check_shared_figures(locked, run):
         wanted[f"{s['id']}.status"] = {s["status"].capitalize()}
         wanted[f"{s['id']}.reason"] = {s["reason"]}
         wanted[f"{s['id']}.innocent"] = {s["innocent_explanation"]}
-    found = {kind: figures(report(kind, locked, run, decisions=[])) for kind in KINDS}
-    assert found["investigator"] == found["auditor"] == wanted
+    kinds = (*KINDS, GENERIC)
+    found = {kind: figures(report(kind, locked, run, decisions=[])) for kind in kinds}
+    assert found["investigator"] == found["auditor"] == found[GENERIC] == wanted
     assert found["handler"].items() <= wanted.items()
     assert {"K1", "K3", "K4", "C2", "S1.status", "S4.status"} <= set(found["handler"])
 
@@ -196,7 +197,7 @@ def test_every_figure_matches_in_all_three_reports(locked):
     check_shared_figures(locked, RUN)
 
 
-@pytest.mark.parametrize("kind", ["handler", "auditor"])
+@pytest.mark.parametrize("kind", ["handler", "auditor", GENERIC])
 def test_the_other_reports_are_safe_and_complete_without_an_llm(kind):
     pack = facts(
         S1={"status": "could not check", "score": None},
@@ -293,3 +294,20 @@ def test_the_auditor_sees_every_decision_and_never_mistakes_unknown_for_none():
     assert "&lt;b&gt;links&lt;/b&gt;" in html
     for kind in ("investigator", "handler"):
         assert "Repair estimate" not in report(kind, locked, RUN, decisions=made)
+
+
+def test_the_generic_version_has_every_fact_but_no_advice():
+    pack = facts(
+        S1={"status": "flagged", "evidence": {"checked": 2, "confirmed": CONFIRMED}},
+        S3={"evidence": {"earlier": [{"claim": "A0", "years_before": 0.25}]}},
+    )
+    pack["reasons"].append(dict(pack["reasons"][0], id="R2", effect="lowered the score", push=-1))
+    html = page(pack, GENERIC)
+    assert "generic report" in html
+    for _, innocent in SIGNALS.values():
+        assert innocent.split("'")[0] in html  # all four, flagged or not
+    assert "Lowered the score" in html
+    assert "B2" in section(html, "Connected claims") and "A0" in section(html, "Connected claims")
+    for advice in ("Suggested first checks", "What to do next", "Pass this claim", "No signal is"):
+        assert advice not in html
+        assert advice not in page(facts(), GENERIC)  # nothing flagged
