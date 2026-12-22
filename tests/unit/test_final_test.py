@@ -4,6 +4,7 @@ import re
 
 import pytest
 
+from fraudai.ingest.load import MOTOR
 from fraudai.ranking import final_test
 from fraudai.settings import ROOT, load_settings
 
@@ -74,3 +75,15 @@ def test_only_the_final_test_asks_for_the_final_answers():
 def test_it_uses_its_own_graph_and_the_spec_counts():
     assert final_test.PORT != 7687
     assert final_test.SPEC == {"claims": 7364, "links": 31166}
+
+
+@pytest.mark.skipif(not MOTOR.exists(), reason="run simulator/make_data.py first")
+def test_the_pair_check_passes_the_development_pair_and_catches_a_real_difference():
+    network = final_test.load(f"{SETTINGS.development_seed}_network")
+    no_network = final_test.load(f"{SETTINGS.development_seed}_no_network")
+    assert final_test.same_claims_and_links(network, no_network)  # only file names differ
+    moved = no_network.links.copy()
+    moved.loc[0, "party"] = "Garage 999"
+    assert not final_test.same_claims_and_links(network, no_network._replace(links=moved))
+    fewer = no_network._replace(claims=no_network.claims.iloc[1:])
+    assert not final_test.same_claims_and_links(network, fewer)

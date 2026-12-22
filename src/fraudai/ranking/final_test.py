@@ -18,7 +18,7 @@ import pandas as pd
 from fraudai.audit.store import code_version
 from fraudai.db import connect_neo4j
 from fraudai.graph.load import fingerprint, load_graph
-from fraudai.ingest.load import load
+from fraudai.ingest.load import Loaded, load
 from fraudai.ranking.compare import OUTPUT, compare
 from fraudai.ranking.quick_links import decide
 from fraudai.settings import ROOT, Settings, load_settings
@@ -36,6 +36,14 @@ def unsaved_changes() -> str:
     return found.stdout.strip()
 
 
+def same_claims_and_links(first: Loaded, second: Loaded) -> bool:
+    """Both datasets in a pair must hold the same claims and links. Only their file names differ."""
+    links = [
+        data.links.drop(columns="source_file").reset_index(drop=True) for data in (first, second)
+    ]
+    return first.claims["ClaimID"].equals(second.claims["ClaimID"]) and links[0].equals(links[1])
+
+
 def check(driver: neo4j.Driver, settings: Settings) -> None:
     """Load the final pair's claims and links, and its graph. No answer is opened."""
     pair = {kind: load(f"{settings.final_seed}_{kind}") for kind in ("network", "no_network")}
@@ -49,10 +57,8 @@ def check(driver: neo4j.Driver, settings: Settings) -> None:
             raise RuntimeError(f"the counts are not the ones in SPEC.md: {SPEC}")
         if data.claims["Broker"].isna().all():
             raise RuntimeError("every broker is missing, so the simulator failed")
-    network, no_network = pair["network"], pair["no_network"]
-    if not network.links.equals(no_network.links) or not network.claims["ClaimID"].equals(
-        no_network.claims["ClaimID"]
-    ):
+    network = pair["network"]
+    if not same_claims_and_links(network, pair["no_network"]):
         raise RuntimeError("the two datasets do not have the same claims and links")
     load_graph(driver, network, fingerprint(network))
     nodes = "MATCH (n) RETURN labels(n)[0] AS kind, count(n) AS total ORDER BY kind"
