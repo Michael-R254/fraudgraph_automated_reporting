@@ -14,7 +14,7 @@ The outcomes and targets are from `SPEC.md`. Both datasets are always shown toge
 | Wording is trustworthy | At least 95% of checked sentences fully supported | 98 of 101 (97.0%) | **Yes on an assistant check.** The hand check is still open |
 | Results are repeatable | Same inputs, same ranking and evidence pack | The comparison writes identical files twice. Runs 104 and 105 were rebuilt exactly from the log | **Yes**, from the commits each run allows |
 | Easy to inspect | A new user can run a small demo from the README | GitHub runs the demo on a clean computer after every push, with no databases or passwords | **Yes on a clean computer.** No new person has tried it yet |
-| RQ3: tailored reports and a generic one | No target. Usability insight only | Waiting for readers | **Not yet** |
+| RQ3: tailored reports and a generic one | No target. Usability insight only | Designed, with rules fixed in advance, but not run (decision 53) | **Not run** |
 
 ## RQ1: do connections find fraud that claim details miss? (tasks 4.4 and 8.2)
 
@@ -104,7 +104,7 @@ The rules were agreed and committed before any sentence was made (decision 49, c
 
 ## RQ3: do tailored reports support better decisions than a generic one? (task 8.4)
 
-**Waiting for readers.** The rules were agreed and committed before any case was chosen (decision 51, commit `96cd10f`). The pages were made from commit `88ce1af`.
+**Not run. RQ3 has no answer.** No readers were available, and the owner chose not to run the self-check either (decisions 52 and 53). The test below was designed, and its rules agreed and committed before any case was chosen (decision 51, commit `96cd10f`). The pages and blank answer sheets were made from commit `88ce1af` and are kept, so it can be run later without changes.
 
 - **What is compared.** The investigator report against a generic version made by code from the same locked pack. The generic version shows every fact as plain tables, with no suggested checks, no next action and no order chosen for a reader. Both carry the same LLM summary, made once and frozen.
 - **Cases.** A: `46_network/3120_12`, chosen by hand because its innocent explanation does not fit. Chosen by code with the fixed seed: B, `46_network/8882_11`, no signal flagged; C, `46_no_network/3333_12`, a signal flagged; D, `46_no_network/1381_11`, no signal flagged. All four summaries passed the checker.
