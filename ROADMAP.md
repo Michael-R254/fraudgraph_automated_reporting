@@ -4,11 +4,11 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 22 December 2026, after task 8.2.
+Updated 22 December 2026, during task 8.3.
 
 - **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 7, and tasks 8.1 and 8.2. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
 - **Next, in this order:**
-  1. Task 8.3: the owner checks 100 sentences by hand.
+  1. Task 8.3: the owner fills in `output/sentence_check/sheet.csv` (101 sentences from 24 summaries, decision 49), then `sentence_check score` counts the answers and the result goes in `docs/results.md`.
   2. Task 8.4: the reader test and write-up.
 - **Still to decide:** how employers will see the project. Make the repository public, or invite people.
 - **GitHub checks:** commits `81e42d2` and `9bdbe02` failed, because a test expected the wrong answer from an empty database. The owner confirmed that the fix, `dd33552`, passed.
