@@ -1,0 +1,23 @@
+{
+ "run_id": 104,
+ "dataset": "46_network",
+ "data_fingerprint": "5b0ca2f05f41",
+ "answers_fingerprint": "ede1a97a6ec94d442f0f7df18b1451ff95ea4f2b9e04bd4de6da858426d5db9e",
+ "settings": {
+  "cv_folds": 5,
+  "s3_years": 1,
+  "cv_repeats": 10,
+  "final_seed": 49,
+  "random_seed": 42,
+  "review_share": 0.1,
+  "s2_times_more": 3,
+  "s1_times_usual": 3,
+  "s2_times_fewer": 1.5,
+  "development_seed": 46,
+  "s2_fewest_similar": 30,
+  "s4_share_of_value": 0.5
+ },
+ "code_version": "81e42d28568409921822fdeaedd795d11aa13fa2",
+ "unsaved_code": false,
+ "saved": "2026-12-22 19:38 UTC"
+}

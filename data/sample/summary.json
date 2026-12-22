@@ -1,0 +1,47 @@
+{
+ "note": "Simulated data. Totals only, made by fraudai.ranking.summary.",
+ "datasets": {
+  "46_network": {
+   "claims": 7318,
+   "links": {
+    "Broker": 3636,
+    "Garage": 7318,
+    "Person": 12738,
+    "Policyholder": 7318
+   },
+   "rows_refused": 0,
+   "fraud_claims": 359
+  },
+  "46_no_network": {
+   "claims": 7318,
+   "links": {
+    "Broker": 3636,
+    "Garage": 7318,
+    "Person": 12738,
+    "Policyholder": 7318
+   },
+   "rows_refused": 0,
+   "fraud_claims": 367
+  }
+ },
+ "final_test": {
+  "network": {
+   "found in top 10%": {
+    "1 amount": 0.1016,
+    "2 details": 0.3773,
+    "3 details + S2": 0.377,
+    "4 details + S2 + S1": 0.4914
+   },
+   "PR-AUC gain": 0.0694
+  },
+  "no_network": {
+   "found in top 10%": {
+    "1 amount": 0.1013,
+    "2 details": 0.2376,
+    "3 details + S2": 0.2515,
+    "4 details + S2 + S1": 0.2515
+   },
+   "PR-AUC gain": -0.0006
+  }
+ }
+}

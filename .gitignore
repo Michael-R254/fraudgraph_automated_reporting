@@ -11,6 +11,9 @@ kaggle.json
 !/data/*/.gitkeep
 !/data/sample/packs.json
 !/data/sample/comparison.csv
+# and the tour's two, totals and a run record only (decision 54)
+!/data/sample/summary.json
+!/data/sample/run_104.json
 
 # Original downloads, and files saved in the wrong place by accident
 /downloads/
