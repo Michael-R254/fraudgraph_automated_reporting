@@ -4,14 +4,14 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 22 December 2026, at the end of stage 7.
+Updated 22 December 2026, during task 8.2.
 
 - **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 7, and task 8.1. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
 - **Next, in this order:**
-  1. Ask the owner the three stage 7 questions.
-  2. Stage 8: open the final pair once (task 8.2), check 100 sentences by hand (8.3), then the reader test (8.4).
+  1. Task 8.2: commit the final test and its rules (decision 48), check seed 49's counts, then open its answers once and record the result.
+  2. Then task 8.3, checking 100 sentences by hand, and 8.4, the reader test.
 - **Still to decide:** how employers will see the project. Make the repository public, or invite people.
-- **GitHub checks:** the owner confirmed that they passed up to commit `a954d77`, task 7.2. Not yet confirmed for `81e42d2`, task 7.3.
+- **GitHub checks:** commits `81e42d2` and `9bdbe02` failed, because a test expected the wrong answer from an empty database. The owner confirmed that the fix, `dd33552`, passed.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -24,7 +24,7 @@ Updated 22 December 2026, at the end of stage 7.
 - The simulator plants its effect through connections two steps away: claims that share a garage, broker, policyholder or other person.
 - Most claims on the review list have no signal flagged, because the ranking also uses claim details. Evidence packs also hold the model's main reasons, and the reports must show them.
 - Runs 1 and 2 are saved in Postgres from commit `4b624b9`. Installing Jinja2 changed `uv.lock`, so they can only be rebuilt from that commit.
-- Runs 104 and 105 are saved from commit `81e42d2`, with the same 294 packs. Both were rebuilt exactly. Run 104 holds the stage 7 proof: decisions D2 (confirm), D3 (dismiss) and D4 (request more information), with notes marked "Practice". Use these runs from now on. Task 8.2 will add ranking code, so they will then only rebuild from an earlier commit.
+- Runs 104 and 105 are saved from commit `81e42d2`, with the same 294 packs. Both were rebuilt exactly. Run 104 holds the stage 7 proof: decisions D2 (confirm), D3 (dismiss) and D4 (request more information), with notes marked "Practice". Use these runs from now on. Task 8.2 adds ranking code, so they rebuild only from commits `9bdbe02` to `dd33552`.
 - Runs 21 and 22 are saved from commit `3452916`, with the same packs. Task 7.1 changed `uv.lock` and added code, so they can only be rebuilt from commits `3452916` to `4ef7977`. Reports can still be made from them. The numbers jump because tests use up run numbers.
 - Keep new report code in `src/fraudai/reports`. A change to the rest of `src`, such as `audit/store.py`, stops saved runs from being rebuilt by the newest code. Task 8.2 will do this to the new pair too.
 - The checker cannot judge meaning. A known miss is written down as a test: a false sentence with a real ID. Look for this in task 8.3.

@@ -79,7 +79,10 @@ Run these from the project folder.
 | Make the three reports from a saved pack (add `--no-llm` to leave out the summary) | `uv run python -m fraudai.reports.render RUN DATASET/CLAIM` |
 | Start the API that n8n fetches reports from (Postgres must be running, Ctrl+C stops it) | `uv run python -m fraudai.api.main` |
 | Test the LLM's summaries on the top 20 claims of two runs (Ollama must be running) | `uv run python -m fraudai.reports.llm RUN RUN` |
-| Stop them and keep the data | `docker compose down` |
+| Start the final pair's graph (task 8.2 only) | `docker compose --profile final up -d --wait` |
+| Check the final pair's counts and load its graph, opening no answers | `uv run python -m fraudai.ranking.final_test check` |
+| Open the final pair's answers, once only, from committed code | `uv run python -m fraudai.ranking.final_test run` |
+| Stop them and keep the data | `docker compose down` (add `--profile final` to stop the final pair's graph too) |
 | Run all tests (databases must be running) | `uv run pytest` |
 | Run only the fast tests | `uv run pytest tests/unit` |
 | Check code style | `uv run ruff check .` and `uv run ruff format --check .` |

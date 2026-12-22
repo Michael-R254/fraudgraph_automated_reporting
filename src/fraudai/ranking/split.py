@@ -1,6 +1,7 @@
 """Opens the development answers, and divides claims into repeatable practice tests.
 
-This is the only file that opens the fraud answers. It refuses to open the sealed final pair.
+This is the only file that opens the fraud answers. It opens the sealed final pair only when
+asked for it, which only ranking/final_test.py does (decision 48).
 """
 
 import hashlib
@@ -14,9 +15,11 @@ from fraudai.settings import ROOT, Settings
 ANSWERS = ROOT / "data" / "labels" / "motor"
 
 
-def _answers_file(seed: int, kind: str, settings: Settings, folder: Path) -> Path:
-    if seed != settings.development_seed:
-        raise PermissionError(f"seed {seed} is not the development pair. Its answers stay sealed")
+def _answers_file(
+    seed: int, kind: str, settings: Settings, folder: Path, final: bool = False
+) -> Path:
+    if seed != (settings.final_seed if final else settings.development_seed):
+        raise PermissionError(f"seed {seed} is not the pair asked for. Its answers stay sealed")
     return folder / f"{seed}_{kind}_answers.csv"
 
 
@@ -26,10 +29,15 @@ def answers_fingerprint(seed: int, kind: str, settings: Settings, folder: Path =
 
 
 def read_answers(
-    seed: int, kind: str, claim_ids: pd.Series, settings: Settings, folder: Path = ANSWERS
+    seed: int,
+    kind: str,
+    claim_ids: pd.Series,
+    settings: Settings,
+    folder: Path = ANSWERS,
+    final: bool = False,
 ) -> pd.Series:
     """True means fraud in the simulated data. One answer per claim, in ClaimID order."""
-    path = _answers_file(seed, kind, settings, folder)
+    path = _answers_file(seed, kind, settings, folder, final)
     table = pd.read_csv(path, usecols=["ClaimID", "Fraud"], dtype=str)
     answers = table.set_index("ClaimID")["Fraud"].sort_index()
     if not answers.index.is_unique or set(answers.index) != set(claim_ids):

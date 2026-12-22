@@ -70,18 +70,23 @@ def development_data() -> tuple[Loaded, str]:
     return data, fingerprint(data)
 
 
-def main() -> None:
-    data, load_id = development_data()
+def load_graph(driver: neo4j.Driver, data: Loaded, load_id: str) -> None:
+    """Load one pair's claims and links, unless the graph holds other data."""
 
     def check_then_write(transaction):
         refuse_other_loads(transaction, load_id)
         write(transaction, data, load_id)
 
+    apply_constraints(driver)
+    with driver.session() as session:
+        # One transaction, so a failure part-way leaves nothing half loaded.
+        session.execute_write(check_then_write)
+
+
+def main() -> None:
+    data, load_id = development_data()
     with connect_neo4j() as driver:
-        apply_constraints(driver)
-        with driver.session() as session:
-            # One transaction, so a failure part-way leaves nothing half loaded.
-            session.execute_write(check_then_write)
+        load_graph(driver, data, load_id)
         nodes = "MATCH (n) RETURN labels(n)[0] AS kind, count(n) AS total ORDER BY kind"
         links = "MATCH ()-[r]->() RETURN type(r) AS kind, count(r) AS total ORDER BY kind"
         print(f"Load {load_id}, from {', '.join(data.rows_read)}. The data is simulated.")

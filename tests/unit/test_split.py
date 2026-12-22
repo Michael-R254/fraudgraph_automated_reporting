@@ -31,6 +31,15 @@ def test_folds_repeat_exactly_whatever_the_row_order_and_differ_between_repeats(
 def test_the_final_pair_stays_sealed(tmp_path):
     with pytest.raises(PermissionError, match="sealed"):
         read_answers(SETTINGS.final_seed, "network", IDS, SETTINGS, tmp_path)
+    # Asking for the final pair opens only the final pair.
+    with pytest.raises(PermissionError, match="sealed"):
+        read_answers(SETTINGS.development_seed, "network", IDS, SETTINGS, tmp_path, final=True)
+    path = tmp_path / f"{SETTINGS.final_seed}_network_answers.csv"
+    path.write_text("ClaimID,Fraud\nA,TRUE\nB,FALSE\n", encoding="utf-8")
+    opened = read_answers(
+        SETTINGS.final_seed, "network", pd.Series(["A", "B"]), SETTINGS, tmp_path, final=True
+    )
+    assert opened.to_dict() == {"A": True, "B": False}
     with pytest.raises(PermissionError, match="sealed"):
         answers_fingerprint(SETTINGS.final_seed, "network", SETTINGS, tmp_path)
 

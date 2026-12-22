@@ -38,6 +38,24 @@ services:
       timeout: 5s
       retries: 24
 
+  # The sealed final pair's graph, for task 8.2 only (decision 48). It reuses the development
+  # pair's claim IDs, so it needs its own database. It starts only when asked:
+  #   docker compose --profile final up -d --wait     stop: docker compose --profile final stop
+  neo4j_final:
+    image: neo4j:5.26.35-community
+    profiles: [final]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?copy .env.example to .env and set NEO4J_PASSWORD}
+    ports:
+      - "127.0.0.1:7688:7687" # used by programs. No browser page
+    volumes:
+      - neo4j_final_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:7474 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
   n8n:
     image: n8nio/n8n:3.6.8
     environment:
@@ -65,3 +83,4 @@ volumes:
   neo4j_data:
   postgres_data:
   n8n_data:
+  neo4j_final_data:

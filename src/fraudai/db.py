@@ -21,9 +21,10 @@ def _password(name: str) -> str:
     raise RuntimeError(f"{name} is not set. Copy .env.example to .env and fill it in.")
 
 
-def connect_neo4j(password: str | None = None) -> neo4j.Driver:
+def connect_neo4j(password: str | None = None, port: int = 7687) -> neo4j.Driver:
+    """Port 7687 is the development graph. 7688 is the final pair's, for task 8.2 only."""
     auth = ("neo4j", password or _password("NEO4J_PASSWORD"))
-    return neo4j.GraphDatabase.driver("bolt://127.0.0.1:7687", auth=auth)
+    return neo4j.GraphDatabase.driver(f"bolt://127.0.0.1:{port}", auth=auth)
 
 
 def connect_postgres(password: str | None = None) -> psycopg.Connection:
