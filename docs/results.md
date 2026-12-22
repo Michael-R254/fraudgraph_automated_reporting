@@ -13,7 +13,7 @@ The outcomes and targets are from `SPEC.md`. Both datasets are always shown toge
 | Figures are trustworthy | No wrong numbers or unknown evidence IDs | Every figure in every report matches its pack, for all 294 saved packs. The checker blocks every planted error. No wrong number was found in 101 checked sentences | **Yes**, by automatic tests. The checker cannot judge meaning |
 | Wording is trustworthy | At least 95% of checked sentences fully supported | 98 of 101 (97.0%) | **Yes on an assistant check.** The hand check is still open |
 | Results are repeatable | Same inputs, same ranking and evidence pack | The comparison writes identical files twice. Runs 104 and 105 were rebuilt exactly from the log | **Yes**, from the commits each run allows |
-| Easy to inspect | A new user can run a small demo from the README | GitHub runs the demo on a clean computer after every push, with no databases or passwords | **Yes on a clean computer.** No new person has tried it yet |
+| Easy to inspect | A new user can run a small demo from the README | GitHub runs the demo on a clean computer after every push, with no databases or passwords. Since stage 9 it also builds a guided tour | **Yes on a clean computer.** No new person has tried it yet, and whether a recruiter gets through the tour in five minutes is open |
 | RQ3: tailored reports and a generic one | No target. Usability insight only | Designed, with rules fixed in advance, but not run (decision 53) | **Not run** |
 
 ## RQ1: do connections find fraud that claim details miss? (tasks 4.4 and 8.2)
@@ -101,6 +101,8 @@ The rules were agreed and committed before any sentence was made (decision 49, c
 **Result: met on a clean computer, but not yet tried by a new person.**
 
 `uv run python -m fraudai.reports.demo` needs no Docker, passwords or LLM. GitHub runs it after every push, on a new computer, before `.env` or any database exists (`.github/workflows/ci.yml`). It shows both datasets' results, checks four saved packs, refuses a copy with one number changed, and writes four investigator reports. The demo makes investigator reports only, and has no "could not check" example, because none of the 294 saved packs has one.
+
+Stage 9 added a guided tour to the same command (decision 54). It builds nine pages in `output/tour/` and opens them in the browser. Two steps run live when it is built, and the review is a labelled replay that saves nothing. Nobody other than the owner has tried it, so whether a recruiter gets through it in about five minutes is still open.
 
 ## RQ3: do tailored reports support better decisions than a generic one? (task 8.4)
 

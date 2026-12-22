@@ -6,6 +6,8 @@ Run it:  uv run python -m fraudai.reports.demo
 """
 
 import json
+import os
+import webbrowser
 from dataclasses import replace
 from pathlib import Path
 
@@ -18,6 +20,7 @@ from fraudai.signals import FLAGGED
 
 SAMPLE = ROOT / "data" / "sample"
 OUTPUT = ROOT / "output" / "demo"
+TOUR = ROOT / "output" / "tour"
 RANKINGS = {
     "1 amount": "Claim amount only",
     "2 details": "Claim details",
@@ -47,7 +50,7 @@ def with_changed_amount(pack: LockedPack) -> LockedPack:
     return replace(pack, content=pack.content.replace(old, new))
 
 
-def main(sample: Path = SAMPLE, output: Path = OUTPUT) -> None:
+def main(sample: Path = SAMPLE, output: Path = OUTPUT, tour: Path = TOUR) -> None:
     print("FraudAI demo. All data is simulated. A person decides about every claim.")
     print("It shows saved results and does not work out the ranking again.\n")
 
@@ -77,6 +80,15 @@ def main(sample: Path = SAMPLE, output: Path = OUTPUT) -> None:
         signals = f"flagged: {', '.join(flagged)}" if flagged else "no signal flagged"
         print(f"   {pack.pack_id}, number {facts['ranking'][0]['value']} on its list, {signals}")
         print(f"      {save(pack, output)}")
+
+    from fraudai.reports.tour import build  # here, because the tour borrows from this file
+
+    page = build(tour, sample)
+    print("\n4. A guided tour that follows one claim from the data to a person's decision:")
+    print(f"   {page}")
+    # GitHub's computer sets CI and has no browser. Everywhere else, open the tour.
+    if not os.environ.get("CI"):
+        webbrowser.open(page.as_uri())
 
 
 if __name__ == "__main__":

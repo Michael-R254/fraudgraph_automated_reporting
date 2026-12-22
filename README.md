@@ -17,6 +17,9 @@ The first run downloads Python packages. The demo then:
 1. shows the results for both datasets
 2. checks that four evidence packs are unchanged, and refuses a copy with one number changed
 3. writes four investigator reports to `output/demo/`, to open in a browser
+4. builds a guided tour in `output/tour/` and opens it in your browser
+
+The tour takes about five minutes. It follows one claim from the simulator to a person's decision, in nine steps. Two steps run when the tour is built: a file with an answer column is refused, and an evidence pack with one number changed is refused. The review is a replay of the n8n form: its decisions are labelled "Demo replay, not saved" and are never written to a database. The `output/tour/` folder works on its own, so it can be zipped and opened on any computer.
 
 It uses saved results and does not work out the ranking again. The full steps are below.
 

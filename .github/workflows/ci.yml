@@ -20,6 +20,7 @@ jobs:
       - run: uv run ruff format --check .
       # Before .env and the databases exist, because the demo must not need them.
       - run: uv run python -m fraudai.reports.demo
+      - run: test -f output/tour/index.html # the demo built the tour
       # Placeholder passwords are fine here: the computer is deleted afterwards.
       - run: cp .env.example .env
       - run: docker compose up -d --wait neo4j postgres # no test needs n8n
