@@ -2,6 +2,7 @@
 {% import "parts.html" as parts %}
 {#- The reader test's generic version (decision 51): every fact of the pack as one plain list,
     the same for every reader. No suggested checks, no next action, no order chosen for a reader. -#}
+{% block strip %}{% endblock %}{# the strip is a summary for a reader, so it is left out #}
 {% block rest %}
 <section>
   <h2>Claim facts</h2>

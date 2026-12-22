@@ -311,3 +311,15 @@ def test_the_generic_version_has_every_fact_but_no_advice():
     for advice in ("Suggested first checks", "What to do next", "Pass this claim", "No signal is"):
         assert advice not in html
         assert advice not in page(facts(), GENERIC)  # nothing flagged
+
+
+def test_the_signal_strip_shows_every_result_and_tells_them_apart():
+    pack = facts(S1={"status": "could not check", "score": None}, S4={"status": "flagged"})
+    for kind in KINDS:
+        strip = page(pack, kind).split('<ul class="strip"')[1].split("</ul>")[0]
+        assert strip.count("<li") == 4
+        assert strip.count('class="t-unchecked"') == 1
+        assert strip.count('class="t-flagged"') == 1
+        assert strip.count('class="t-clear"') == 2
+        assert ">Could not check<" in strip and ">Nothing found<" in strip  # words, not only colour
+    assert 'class="strip"' not in page(pack, GENERIC)  # decision 51: nothing tailored
