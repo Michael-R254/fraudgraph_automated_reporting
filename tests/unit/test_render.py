@@ -323,3 +323,18 @@ def test_the_signal_strip_shows_every_result_and_tells_them_apart():
         assert strip.count('class="t-clear"') == 2
         assert ">Could not check<" in strip and ">Nothing found<" in strip  # words, not only colour
     assert 'class="strip"' not in page(pack, GENERIC)  # decision 51: nothing tailored
+
+
+def test_rows_that_say_the_same_thing_become_one_row_and_keep_every_claim():
+    confirmed = [{"claim": c, "through": [{"kind": "Garage", "id": "Garage 1"}]} for c in "XYZ"]
+    confirmed.append({"claim": "W", "through": [{"kind": "Garage", "id": "Garage 2"}]})
+    pack = facts(
+        S1={"status": "flagged", "evidence": {"checked": 9, "confirmed": confirmed}},
+        S3={"evidence": {"earlier": [{"claim": "A0", "years_before": 0.25}]}},
+    )
+    for kind in ("investigator", "auditor", GENERIC):
+        table = section(page(pack, kind), "Connections" if kind != GENERIC else "Connected claims")
+        assert table.count("<tr>") == 4  # the heading, Garage 1, Garage 2 and A0
+        assert "<td>3 claims: X, Y, Z</td><td>Garage 1</td>" in table
+        assert "<td>W</td><td>Garage 2</td>" in table  # one claim: no count
+        assert "<td>A0</td><td>Same policy, 0.25 years before</td>" in table

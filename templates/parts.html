@@ -29,9 +29,9 @@
 {% macro connection_table(connections) %}
   {% if connections %}<p>These are the claims behind the signals, not every connected claim. A connection does not mean that anyone did anything wrong.</p>
   <div class="wide"><table>
-    <thead><tr><th>ID</th><th>Claim</th><th>Linked through</th><th>What is known</th></tr></thead>
+    <thead><tr><th>ID</th><th>Claims</th><th>Linked through</th><th>What is known</th></tr></thead>
     <tbody>
-    {% for c in connections %}<tr><td class="id">{{ c.ids|join(', ') }}</td><td>{{ c.claim }}</td><td>{{ c.through|join(', ') }}</td><td>{{ c.known }}</td></tr>
+    {% for c in connections %}<tr><td class="id">{{ c.ids|join(', ') }}</td><td>{% if c.claims|length > 1 %}{{ c.claims|length }} claims: {% endif %}{{ c.claims|join(', ') }}</td><td>{{ c.through|join(', ') }}</td><td>{{ c.known }}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>

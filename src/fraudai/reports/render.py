@@ -62,7 +62,22 @@ def connections(signals: dict[str, dict]) -> list[dict]:
         row(earlier["claim"], "S3", [when])
     for found in rows.values():
         found["known"] = found["known"] or "Not confirmed, or not checked yet"
-    return list(rows.values())
+    # Rows that say exactly the same thing become one row listing every claim, so a busy garage
+    # is not repeated line after line. A claim linked in a different way keeps its own row.
+    grouped = {}
+    for found in rows.values():
+        same = (tuple(found["ids"]), tuple(found["through"]), found["known"])
+        group = grouped.setdefault(
+            same,
+            {
+                "ids": found["ids"],
+                "through": found["through"],
+                "known": found["known"],
+                "claims": [],
+            },
+        )
+        group["claims"].append(found["claim"])
+    return list(grouped.values())
 
 
 def suggested_checks(pack: dict, signals: dict[str, dict]) -> list[dict]:
