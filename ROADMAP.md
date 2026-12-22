@@ -4,12 +4,11 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 22 December 2026, during task 8.4, after decision 53.
+Updated 22 December 2026, after stage 8.
 
-- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 7, and tasks 8.1 to 8.3 (8.3 by the assistant, see below). Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
-- **Next, in this order:**
-  1. Finish task 8.4: write `docs/learning/stage-8.md`, then ask the owner three questions, one at a time. Everything else in 8.4 is done: the rules (decision 51, `96cd10f`), the generic version, case picker and scorer (`88ce1af`), the reader pages and blank sheets in `output/reader_test/`, and `docs/results.md` and `docs/dpia-mock.md`.
-- **Still open:** RQ3, the reader test. It was designed but not run, at the owner's choice (decision 53). The pages and sheets are ready, so it can be run later as decision 51 or 52 describes. Also still open: the hand check of 100 sentences that SPEC.md asks for. Task 8.3 was marked by the assistant at the owner's choice (decision 50): 98 of 101 supported. The owner's sheet, `output/sentence_check/sheet.csv`, is still empty, and can be filled in and scored later with `sentence_check score`.
+- **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 8. Task 8.3 was done by the assistant, and RQ3 in task 8.4 was designed but not run: see below. Stage 8's pass check is met: `docs/results.md` has a result for every hoped-for outcome in SPEC.md. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
+- **Next:** no stage is planned. The open items below can be done in any order.
+- **Still open:** the three stage 8 questions for the owner, from `docs/learning/stage-8.md`, skipped at the owner's choice. RQ3, the reader test. It was designed but not run, at the owner's choice (decision 53). The pages and sheets are ready, so it can be run later as decision 51 or 52 describes. Also still open: the hand check of 100 sentences that SPEC.md asks for. Task 8.3 was marked by the assistant at the owner's choice (decision 50): 98 of 101 supported. The owner's sheet, `output/sentence_check/sheet.csv`, is still empty, and can be filled in and scored later with `sentence_check score`.
 - **Still to decide:** how employers will see the project. Make the repository public, or invite people.
 - **GitHub checks:** commits `81e42d2` and `9bdbe02` failed, because a test expected the wrong answer from an empty database. The owner confirmed that the fix, `dd33552`, passed.
 - **Opened once:** the final pair (seed 49), on 22 December 2026. The rule was met again, with a smaller gain: see `docs/model-document.md`. Its record, `data/processed/final_test.csv`, must be kept. `final_test run` refuses to run again.
@@ -212,7 +211,7 @@ Paths starting `signals/` and `ranking/` are inside `src/fraudai/`.
 - [x] **8.1 README and one-command demo (1 h) [MIN].** Files: `README.md`, `data/sample/`, `src/fraudai/reports/demo.py`. Depends on: 6.1. Done when: the demo runs from a fresh copy. It must say the data is simulated.
 - [x] **8.2 Open the final pair once (1 h) [F4].** Files: `ranking/final_test.py`, `docs/model-document.md`. Depends on: every signal and setting being frozen. Done when: the result is recorded, whatever it is.
 - [x] **8.3 Check 100 sentences by hand (2 h) [F7].** Files: `docs/results.md`. Depends on: 6.4. Done by the assistant, not by hand, at the owner's choice (decision 50). The hand check is still open.
-- [ ] **8.4 Reader test and write-up (2 h, plus readers' time).** Files: `docs/results.md`, `docs/dpia-mock.md`, `docs/learning/stage-8.md`, `src/fraudai/reports/reader_test.py`, `templates/generic.html`. Depends on: 5 to 8 readers. RQ3 was not run (decision 53). Only `stage-8.md` is still to come.
+- [x] **8.4 Reader test and write-up (2 h, plus readers' time).** Files: `docs/results.md`, `docs/dpia-mock.md`, `docs/learning/stage-8.md`, `src/fraudai/reports/reader_test.py`, `templates/generic.html`. Depends on: 5 to 8 readers. RQ3 was not run (decision 53).
 
 **Pass/fail check:** `docs/results.md` has a result for every outcome in the spec.
 
