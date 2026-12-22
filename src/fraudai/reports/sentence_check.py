@@ -5,6 +5,8 @@
 2. Fill in the sheet in Excel, and save it as CSV in the same place.
 3. Count the answers:
        uv run python -m fraudai.reports.sentence_check score
+   or, for the assistant's check (not a hand check):
+       uv run python -m fraudai.reports.sentence_check score sheet_assistant.csv
 """
 
 import csv
@@ -141,9 +143,12 @@ def main() -> None:
             f"{len(rows)} sentences to check. The data is simulated.\n"
             f"Open {(FOLDER / 'sheet.csv').relative_to(ROOT)} in Excel."
         )
-    elif sys.argv[1:] == ["score"]:
+    elif sys.argv[1:2] == ["score"] and len(sys.argv) <= 3:
+        # A second sheet name, such as sheet_assistant.csv, scores a check not done by hand.
+        name = sys.argv[2] if len(sys.argv) == 3 else "sheet.csv"
         made = json.loads((FOLDER / "made.json").read_text(encoding="utf-8"))
-        result = score(read_sheet(FOLDER / "sheet.csv"), made["sentences"])
+        result = score(read_sheet(FOLDER / name), made["sentences"])
+        print(f"Scoring {name}.")
         counts = result["counts"]
         print(f"{result['total']} sentences from {result['summaries']} summaries. Simulated data.")
         print(f"Supported: {counts['supported']} ({result['supported']:.1%}). Target {TARGET:.0%}")
@@ -155,7 +160,7 @@ def main() -> None:
         for row in result["not_fully_supported"]:
             print(f"  {row['number']} [{row['evidence_id']}] {row['supported']}: {row['sentence']}")
     else:
-        raise SystemExit("Give: make RUN RUN, or: score")
+        raise SystemExit("Give: make RUN RUN, or: score, or: score SHEET")
 
 
 if __name__ == "__main__":

@@ -4,12 +4,12 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 22 December 2026, during task 8.3.
+Updated 22 December 2026, after task 8.3.
 
 - **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 7, and tasks 8.1 and 8.2. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
 - **Next, in this order:**
-  1. Task 8.3: the owner fills in `output/sentence_check/sheet.csv` (101 sentences from 24 summaries, decision 49), then `sentence_check score` counts the answers and the result goes in `docs/results.md`.
-  2. Task 8.4: the reader test and write-up.
+  1. Task 8.4: the reader test and write-up.
+- **Still open:** the hand check of 100 sentences that SPEC.md asks for. Task 8.3 was marked by the assistant at the owner's choice (decision 50): 98 of 101 supported. The owner's sheet, `output/sentence_check/sheet.csv`, is still empty, and can be filled in and scored later with `sentence_check score`.
 - **Still to decide:** how employers will see the project. Make the repository public, or invite people.
 - **GitHub checks:** commits `81e42d2` and `9bdbe02` failed, because a test expected the wrong answer from an empty database. The owner confirmed that the fix, `dd33552`, passed.
 - **Opened once:** the final pair (seed 49), on 22 December 2026. The rule was met again, with a smaller gain: see `docs/model-document.md`. Its record, `data/processed/final_test.csv`, must be kept. `final_test run` refuses to run again.
@@ -209,7 +209,7 @@ Paths starting `signals/` and `ranking/` are inside `src/fraudai/`.
 
 - [x] **8.1 README and one-command demo (1 h) [MIN].** Files: `README.md`, `data/sample/`, `src/fraudai/reports/demo.py`. Depends on: 6.1. Done when: the demo runs from a fresh copy. It must say the data is simulated.
 - [x] **8.2 Open the final pair once (1 h) [F4].** Files: `ranking/final_test.py`, `docs/model-document.md`. Depends on: every signal and setting being frozen. Done when: the result is recorded, whatever it is.
-- [ ] **8.3 Check 100 sentences by hand (2 h) [F7].** Files: `docs/results.md`. Depends on: 6.4.
+- [x] **8.3 Check 100 sentences by hand (2 h) [F7].** Files: `docs/results.md`. Depends on: 6.4. Done by the assistant, not by hand, at the owner's choice (decision 50). The hand check is still open.
 - [ ] **8.4 Reader test and write-up (2 h, plus readers' time).** Files: `docs/results.md`, `docs/dpia-mock.md`, `docs/learning/stage-8.md`. Depends on: 5 to 8 readers.
 
 **Pass/fail check:** `docs/results.md` has a result for every outcome in the spec.
