@@ -93,6 +93,39 @@ Many listed claims have no signal flagged, because the ranking also uses claim d
 
 **Checks for mistakes.** With scrambled answers, every ranking scored between 0.047 and 0.052, about the same as chance. Two runs gave identical files.
 
+## Stage 8: the sealed final pair (task 8.2)
+
+**Result: the stage 2 rule was met again. Connections helped where the effect was planted, and did not where it was not. But the gain was less than half the development gain, and almost all of it came from confirmed cases (S1).**
+
+The rules were written down and committed before the answers were opened (decision 48, commit `670cb0e`). The answers were opened once, on 22 December 2026 from commit `599fcf4`, by `uv run python -m fraudai.ranking.final_test run`. Nothing was changed or run again afterwards. The full record is in `data/processed/final_test.csv`, which Git does not track. All data is simulated.
+
+| Dataset | Ranking | PR-AUC | ROC-AUC | Fraud found in the top 10% |
+| --- | --- | --- | --- | --- |
+| Network (374 fraud) | 1. Claim amount | 0.051 (spread 0.006) | 0.492 (spread 0.025) | 10.2% (spread 2.8) |
+| Network | 2. Claim details, with the S3 and S4 facts | 0.186 (spread 0.029) | 0.797 (spread 0.019) | 37.7% (spread 4.3) |
+| Network | 3. Adding S2 | 0.189 (spread 0.027) | 0.806 (spread 0.019) | 37.7% (spread 4.9) |
+| Network | 4. Adding S2 and S1 | 0.255 (spread 0.038) | 0.846 (spread 0.017) | 49.1% (spread 4.0) |
+| No network (375 fraud) | 1. Claim amount | 0.050 (spread 0.007) | 0.477 (spread 0.035) | 10.1% (spread 3.3) |
+| No network | 2. Claim details, with the S3 and S4 facts | 0.106 (spread 0.017) | 0.728 (spread 0.023) | 23.8% (spread 4.3) |
+| No network | 3. Adding S2 | 0.107 (spread 0.015) | 0.731 (spread 0.023) | 25.1% (spread 4.4) |
+| No network | 4. Adding S2 and S1 | 0.105 (spread 0.015) | 0.730 (spread 0.024) | 25.1% (spread 4.6) |
+
+| Part of the rule | Needed | Final pair | Development pair, for comparison |
+| --- | --- | --- | --- |
+| Network: ranking 4's average PR-AUC gain over ranking 2 | At least 0.03 | **+0.069** | +0.154 |
+| Network: repeats with a gain | At least 8 of 10 | **10 of 10** | 10 of 10 |
+| No network: average gain | Below 0.01 | **-0.0006** | -0.001 |
+
+**What this shows.** The method found the planted pattern in data it had never seen, and stayed quiet where there was none. Every network repeat gained between 0.058 and 0.090.
+
+**What is weaker than before.**
+
+- **The gain halved.** Ranking 4 gained 0.069, against 0.154 on the development pair. Part of the development result was probably luck in that one pair. The final pair is the fairer estimate.
+- **S2 alone added almost nothing.** Connections without confirmed cases gained 0.004 (better in 9 of 10 repeats), against 0.024 before. So in this data, knowing that a claim has many links helps very little. What helps is knowing that its neighbours were already confirmed in the simulated data, which is S1.
+- **One fresh pair is one test.** A second final pair could land elsewhere.
+
+**What it cannot show.** The effect was planted by the simulator, so this shows that the method can find a known pattern. It does not show that graphs catch real fraud.
+
 # Healthcare study (finished)
 
 This was the first version of the project, on public healthcare claims. Its code is under the Git tag `healthcare-study`, and the commands below work only there. Labels applied to providers, not claims, and nobody has documented how they were assigned.

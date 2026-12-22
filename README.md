@@ -26,15 +26,15 @@ The same method was tested on two simulated datasets with the same claims and co
 
 Share of the fraud found by checking the top 10% of claims. By chance it would be 10%.
 
-| Ranking | Effect planted | No effect |
-| --- | --- | --- |
-| Claim amount only | 11% | 11% |
-| Claim details | 36% | 24% |
-| Adding connections | 39% | 23% |
-| Adding connections and confirmed cases | **52%** | **22%** |
+| Ranking | Effect planted: development | Effect planted: final test | No effect: development | No effect: final test |
+| --- | --- | --- | --- | --- |
+| Claim amount only | 11% | 10% | 11% | 10% |
+| Claim details | 36% | 38% | 24% | 24% |
+| Adding connections | 39% | 38% | 23% | 25% |
+| Adding connections and confirmed cases | **52%** | **49%** | **22%** | **25%** |
 
 - Most of the gain came from links to cases already confirmed as fraud. Here 80% of claims have a known answer. A real insurer would know far fewer, so its gain would probably be smaller.
-- These are averages over repeated tests on the development data. A second pair of datasets is sealed for one final test, which has not been run yet.
+- These are averages over repeated tests. The final test used a second, sealed pair of datasets, opened once with rules fixed in advance. It passed the same rule, but connections added less than half as much as on the development pair (PR-AUC +0.069 against +0.154), and connections alone added almost nothing.
 - The [full results](docs/model-document.md) include the spread and the poor results.
 
 ## How it works
