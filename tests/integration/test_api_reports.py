@@ -12,9 +12,16 @@ from fraudai.reports.render import KINDS, read_run, save
 API = TestClient(app, base_url="http://127.0.0.1:8000")
 
 
-def test_an_unknown_claim_is_not_found_in_the_real_database():
+def test_an_unknown_claim_is_not_found_and_no_tables_is_could_not_check():
+    # GitHub's checks start with no tables, so this must hold either way.
+    with connect_postgres() as connection:
+        set_up = connection.execute("SELECT to_regclass('runs')").fetchone()[0] is not None
     answer = API.get(f"/runs/{2**63 - 1}/reports/x/A1/handler")
-    assert answer.status_code == 404
+    if set_up:
+        assert answer.status_code == 404
+    else:
+        assert answer.status_code == 503
+        assert "not been set up" in answer.json()["detail"]
 
 
 def test_a_fetched_report_matches_the_file_the_command_saves(tmp_path):
