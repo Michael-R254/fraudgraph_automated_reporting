@@ -7,7 +7,7 @@ import re
 import neo4j
 import psycopg
 
-from fraudai.reports.tour import RUN, SAMPLE, STEPS, build
+from fraudai.reports.tour import NOTE, OUTCOMES, REVIEWER, RUN, SAMPLE, STEPS, build
 
 ANSWER_COLUMNS = {"Fraud", "Criminal", "ExpertJudgement", "fraudScore"}
 
@@ -55,13 +55,16 @@ def test_the_tour_builds_without_databases_and_every_page_keeps_the_rules(tmp_pa
     monkeypatch.setattr(neo4j.GraphDatabase, "driver", refuse)
     build(tmp_path)
     pages = {path.name: path.read_text("utf-8") for path in tmp_path.glob("*.html")}
-    assert set(pages) == {f"{name}.html" for name in STEPS}
-    for name, page in pages.items():
+    assert {f"{name}.html" for name in STEPS} <= set(pages)
+    for name in STEPS:
+        assert "Page built on" in pages[f"{name}.html"], name
+    for name, page in pages.items():  # the tour pages and the reports they link to
         assert "simulated" in page, name
-        assert "Page built on" in page, name
         assert not re.search(r"fraudulent|guilty|reject", page, re.IGNORECASE), name
         for link in re.findall(r'href="([^"]+)"', page):
-            assert (tmp_path / link).is_file(), f"{name} links to {link}, which does not exist"
+            file, _, part = link.partition("#")
+            assert (tmp_path / file).is_file(), f"{name} links to {link}, which does not exist"
+            assert not part or f'id="{part}"' in pages[file], f"{name} links to {link}"
 
 
 def test_the_live_steps_really_run(tmp_path):
@@ -72,3 +75,21 @@ def test_the_live_steps_really_run(tmp_path):
     assert "<td>Fixwell Motors</td><td>Garage N01</td>" in loading
     locking = (tmp_path / "locking.html").read_text("utf-8")
     assert "46_network/3120_12 version 1 was changed after locking" in locking
+
+
+def test_every_replayed_decision_is_labelled_and_nothing_is_saved(tmp_path, monkeypatch):
+    def refuse(*arguments, **options):
+        raise AssertionError("a replayed decision must never reach a database")
+
+    monkeypatch.setattr(psycopg, "connect", refuse)
+    build(tmp_path)
+    rows = 0
+    for path in [tmp_path / "outcomes.html", *tmp_path.glob("report_auditor_*.html")]:
+        for row in re.findall(r"<tr><td>Replay \d.*?</tr>", path.read_text("utf-8")):
+            assert f"<td>{REVIEWER}</td><td>{NOTE}</td>" in row, path.name
+            rows += 1
+    replayed = sum(len(choices) for _, choices, _ in OUTCOMES.values())
+    assert rows == 2 * replayed  # once on the outcomes page, once in its auditor report
+    assert {"confirm", "dismiss", "request more information"} <= {
+        choice for _, choices, _ in OUTCOMES.values() for choice in choices
+    }

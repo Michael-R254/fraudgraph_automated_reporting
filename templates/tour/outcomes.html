@@ -1,0 +1,17 @@
+{% extends "tour/base.html" %}
+{% block body %}
+<p>Each choice is saved as a new row in a permanent table, kept apart from the locked evidence. The auditor report then shows the run, the code version, the fingerprints and every decision about the claim.</p>
+<p><strong>Every decision on this page is a replay.</strong> The reviewer is {{ reviewer }}, the note says "{{ note }}", and nothing was written to any database.</p>
+{% for part, (title, choices, next_step) in outcomes.items() %}
+<section id="{{ part }}">
+  <h2>{{ title }}</h2>
+  <p>{{ next_step }}</p>
+  <table>
+    <thead><tr><th>Row</th><th>Made</th><th>Decision</th><th>Reviewer</th><th>Note</th></tr></thead>
+    {% for d in replayed[part] %}<tr><td>{{ d.label }}</td><td>{{ d.made }}</td><td>{{ d.decision|capitalize }}</td><td>{{ d.reviewer }}</td><td>{{ d.note }}</td></tr>
+    {% endfor %}
+  </table>
+  <p><a href="report_auditor_{{ part }}.html">The auditor report after {{ title|lower }}</a></p>
+</section>
+{% endfor %}
+{% endblock %}

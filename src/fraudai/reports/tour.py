@@ -15,12 +15,14 @@ import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pandas as pd
+
 from fraudai.db import connect_postgres
 from fraudai.ingest.load import CLAIM_COLUMNS, LINK_COLUMNS, NUMBERS, load
 from fraudai.ranking.split import ANSWER
 from fraudai.ranking.summary import summary
 from fraudai.reports.demo import RANKINGS, results, sample_packs, with_changed_amount
-from fraudai.reports.render import PAGES, read_run
+from fraudai.reports.render import PAGES, read_run, report
 from fraudai.settings import ROOT
 
 SAMPLE = ROOT / "data" / "sample"
@@ -33,6 +35,34 @@ STEPS = {  # file name -> title, in the order a visitor reads them
     "loading": "Loading it",
     "ranking": "Ranking",
     "locking": "Locking the evidence",
+    "case": "The case",
+    "review": "The review",
+    "outcomes": "The outcomes",
+    "results": "What it showed",
+}
+# The replayed decisions (decision 54): made up for the tour, labelled, and never saved anywhere.
+REVIEWER, NOTE = "DEMO", "Demo replay, not saved"
+OUTCOMES = {  # part of the outcomes page -> title, the choices replayed in order, what happens next
+    "confirm": (
+        "Confirm",
+        ["confirm"],
+        "The claim is passed to an investigator, who looks into it further, with the investigator report.",
+    ),
+    "dismiss": (
+        "Dismiss",
+        ["dismiss"],
+        "No further action. The claim carries on through the normal process. The system never turns a claim down: it can only put a claim in front of a person, and the person decided it needs nothing more.",
+    ),
+    "more": (
+        "Request more information",
+        ["request more information"],
+        "The claim waits until the missing details arrive, then a person looks again.",
+    ),
+    "change": (
+        "A change of mind",
+        ["request more information", "confirm"],
+        "The reviewer first asked for more information, then confirmed once it arrived. The newest row is the current decision. The earlier row is kept, because a decision is never changed or deleted.",
+    ),
 }
 
 
@@ -119,6 +149,27 @@ def drawing(pack: dict) -> dict:
     }
 
 
+def replay(choices: list[str], made: str) -> list[dict]:
+    """Decision rows for the tour only. They are never written to any database."""
+    return [
+        {
+            "label": f"Replay {n}",
+            "decision": choice,
+            "reviewer": REVIEWER,
+            "note": NOTE,
+            "made": made,
+        }
+        for n, choice in enumerate(choices, start=1)
+    ]
+
+
+def gain(table: pd.DataFrame, dataset: str) -> float:
+    """The rise in PR-AUC from ranking 2 (claim details) to ranking 4 (adding connections)."""
+    pr_auc = table[(table["dataset"] == dataset) & (table["measure"] == "PR-AUC")]
+    average = pr_auc.set_index("ranking")["average"]
+    return average["4 details + S2 + S1"] - average["2 details"]
+
+
 def build(output: Path = OUTPUT, sample: Path = SAMPLE) -> Path:
     """Writes every page of the tour to one folder, with links that still work when zipped."""
     built = datetime.now(UTC).strftime("%d %B %Y, %H:%M UTC")
@@ -154,6 +205,23 @@ def build(output: Path = OUTPUT, sample: Path = SAMPLE) -> Path:
         "changed": changed,
     }
     output.mkdir(parents=True, exist_ok=True)
+    # The real reports, made by the same code as always. No summary: that needs a local LLM.
+    for kind in ("investigator", "handler"):
+        (output / f"report_{kind}.html").write_text(report(kind, locked), encoding="utf-8")
+    run = json.loads((sample / f"run_{RUN}.json").read_text("utf-8"))
+    for part, (_, choices, _) in OUTCOMES.items():
+        rows = replay(choices, built)
+        page = report("auditor", locked, run=run, decisions=rows)
+        (output / f"report_auditor_{part}.html").write_text(page, encoding="utf-8")
+        shared.setdefault("replayed", {})[part] = rows
+    comparison = pd.read_csv(sample / "comparison.csv")
+    shared |= {
+        "run": run,
+        "outcomes": OUTCOMES,
+        "development_gain": {k: gain(comparison, k) for k in ("network", "no_network")},
+        "reviewer": REVIEWER,
+        "note": NOTE,
+    }
     names = list(STEPS)
     for n, name in enumerate(names):
         page = PAGES.get_template(f"tour/{name}.html").render(

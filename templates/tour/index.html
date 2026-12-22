@@ -6,8 +6,6 @@
 <ol>
   {% for file, title in steps.items() %}<li><a href="{{ file }}.html">{{ title }}</a></li>
   {% endfor %}
-  {% for title in ["The case", "The review", "The outcomes", "What it showed"] if title not in steps.values() %}<li>{{ title }} <em>(being built)</em></li>
-  {% endfor %}
 </ol>
 <h2>Three rules the system never breaks</h2>
 <ul>

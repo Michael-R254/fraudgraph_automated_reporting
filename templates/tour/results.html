@@ -1,0 +1,25 @@
+{% extends "tour/base.html" %}
+{% block body %}
+{% set dev, fin = development_gain, totals.final_test %}
+<p>The project asked whether links between claims help find fraud that claim details alone miss. It fixed its rules before seeing any result, and reported what it found.</p>
+<h2>What it found</h2>
+<table>
+  <thead><tr><th>Rise in PR-AUC from adding connections</th><th>Development pair</th><th>Final pair, opened once</th></tr></thead>
+  <tr><td>Effect planted</td><td>{{ "%+.4f"|format(dev.network) }}</td><td>{{ "%+.4f"|format(fin.network["PR-AUC gain"]) }}</td></tr>
+  <tr><td>No effect</td><td>{{ "%+.4f"|format(dev.no_network) }}</td><td>{{ "%+.4f"|format(fin.no_network["PR-AUC gain"]) }}</td></tr>
+</table>
+<ul>
+  <li><strong>Connections helped only where the effect was planted.</strong> That is what a method that finds a real pattern should do.</li>
+  <li><strong>The final pair's gain was smaller,</strong> about {{ "%.0f"|format(100 * fin.network["PR-AUC gain"] / dev.network) }}% of the development gain. The development pair had been studied for days, so the final pair is the fairer estimate.</li>
+  <li><strong>Links alone barely helped.</strong> On the final pair, adding connections alone found {{ "%.0f"|format(100 * final["Adding connections"].network) }}% of the fraud in the top 10%, the same as claim details ({{ "%.0f"|format(100 * final["Claim details"].network) }}%). The help came from links to claims already confirmed.</li>
+</ul>
+<h2>What it does not show</h2>
+<ul>
+  <li>The data is simulated. The method finds a pattern that was planted. It does not show that it catches real fraud.</li>
+  <li>Here most claims have a known answer to learn from. A real insurer would know far fewer, so the gain would probably be smaller.</li>
+  <li>A test with people reading the reports was designed, with its rules fixed in advance, but not run.</li>
+  <li>The wording of the language model's summaries was checked by an AI assistant, not yet by hand.</li>
+  <li>Nobody but the owner has tried this tour yet.</li>
+</ul>
+<p>The whole system, with its databases, n8n and the language model, runs on the owner's computer. The README says how to run it.</p>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "tour/base.html" %}
+{% block body %}
+{% set claim = pack.claim[0].value %}
+<p>Claim {{ claim }} is number {{ ranking.K1|shown }} on the list, so a person will look at it. Before they do, the system writes reports from its locked evidence pack: one for an investigator, one for a claims handler and one for an auditor.</p>
+<h2>The four signals</h2>
+<p>Signals are fixed checks, each with a plain reason. Each gives one of three results, and "nothing found" is never shown the same way as "could not check".</p>
+<table>
+  <thead><tr><th>Signal</th><th>Result</th></tr></thead>
+  {% for s in pack.signals %}<tr><td>{{ s.name }} <span class="id">[{{ s.id }}]</span></td><td>{% if s.status == "flagged" %}<strong>{{ s.status|capitalize }}</strong>{% else %}{{ s.status|capitalize }}{% endif %}</td></tr>
+  {% endfor %}
+</table>
+<h2>What raised its score most</h2>
+<table>
+  <thead><tr><th>Detail</th><th>This claim</th><th>A typical checked claim</th></tr></thead>
+  {% for r in pack.reasons if r.push > 0 %}<tr><td>{{ r.name }}</td><td>{{ r.value }}</td><td>{{ r.typical_checked_claim }}</td></tr>
+  {% endfor %}
+</table>
+<p>None of this is wrong in itself. A garage with many confirmed claims nearby is a reason to look, not a finding about this claim or anyone on it.</p>
+<h2>The reports</h2>
+<ul>
+  <li><a href="report_investigator.html">Investigator report</a>: every signal with its evidence, connections, and checks worth making.</li>
+  <li><a href="report_handler.html">Handler report</a>: what to do next, on one printed page.</li>
+</ul>
+<p>Both say "Summary unavailable". A short summary can be written by a language model running on the owner's computer, which this tour does not use. That is the same page anyone gets when the model is off: the evidence is complete without it.</p>
+{% endblock %}

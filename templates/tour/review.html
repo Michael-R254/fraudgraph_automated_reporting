@@ -1,0 +1,26 @@
+{% extends "tour/base.html" %}
+{% block body %}
+{% set claim = pack.claim[0].value %}
+<p>A reviewer opens a form in n8n, a workflow tool. n8n only moves the case along: it fetches the handler report and sends the decision to the project's own code, which saves it permanently. It holds no fraud logic.</p>
+<div class="live" style="border-left-color: var(--flag); background: var(--flag-tint);">
+  <p><strong>Replay: this is a picture of the form, and nothing is sent.</strong> The real form needs the project's databases running. Choose an option below to see what the system makes for it.</p>
+</div>
+<div class="form">
+  <h2>Review a flagged claim</h2>
+  <p>The data is simulated. The system flags claims for review. A person decides.</p>
+  <p class="field">Your initials<span>{{ reviewer }}</span></p>
+  <p class="field">Run<span>{{ run.run_id }}</span></p>
+  <p class="field">Claim<span>{{ run.dataset }}/{{ claim }}</span></p>
+</div>
+<div class="form">
+  <h2>Claim {{ run.dataset }}/{{ claim }}, run {{ run.run_id }}</h2>
+  <p>Read the <a href="report_handler.html">handler report</a>, then choose.</p>
+  <p class="field">Decision</p>
+  <ul class="choices">
+    {% for part, (title, choices, _) in outcomes.items() if choices|length == 1 %}<li><a href="outcomes.html#{{ part }}">{{ choices[0] }}</a></li>
+    {% endfor %}
+  </ul>
+  <p class="field">Note (up to 500 characters)<span>{{ note }}</span></p>
+</div>
+<p>In the real form, initials and a note are required, and the note is kept with the decision. The initials are typed in, not checked against a login, which is a known limit.</p>
+{% endblock %}

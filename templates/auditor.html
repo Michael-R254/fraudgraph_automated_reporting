@@ -40,7 +40,7 @@
   <div class="wide"><table>
     <thead><tr><th>Decision ID</th><th>Made</th><th>Decision</th><th>Reviewer</th><th>Note</th></tr></thead>
     <tbody>
-    {% for d in decisions %}<tr><td>D{{ d.decision_id }}</td><td>{{ d.made }}</td><td>{{ d.decision|capitalize }}</td><td>{{ d.reviewer }}</td><td>{{ d.note }}</td></tr>
+    {% for d in decisions %}<tr><td>{{ d.label if d.label is defined else "D" ~ d.decision_id }}</td><td>{{ d.made }}</td><td>{{ d.decision|capitalize }}</td><td>{{ d.reviewer }}</td><td>{{ d.note }}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>
