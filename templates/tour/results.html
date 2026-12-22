@@ -21,5 +21,11 @@
   <li>The wording of the language model's summaries was checked by an AI assistant, not yet by hand.</li>
   <li>Nobody but the owner has tried this tour yet.</li>
 </ul>
-<p>The whole system, with its databases, n8n and the language model, runs on the owner's computer. The README says how to run it.</p>
+<h2>Run it yourself</h2>
+<p>You need <a href="https://git-scm.com/">Git</a> and <a href="https://docs.astral.sh/uv/">uv</a>. You do not need Docker, passwords or a language model. The repository is private for now, so ask the owner for access first. Then, in a terminal:</p>
+<pre>git clone {{ repository }}.git
+cd fraudgraph
+uv run python -m fraudai.reports.demo</pre>
+<p>The first run downloads the Python packages it needs. It then shows the results, checks the saved evidence and builds this tour again on your computer, with the live steps run fresh.</p>
+<p>The whole system, with its databases, n8n and the language model, needs Docker as well. The <a href="{{ repository }}#run-everything">README</a> gives the steps.</p>
 {% endblock %}

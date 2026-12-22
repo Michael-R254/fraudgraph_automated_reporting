@@ -7,7 +7,16 @@ import re
 import neo4j
 import psycopg
 
-from fraudai.reports.tour import NOTE, OUTCOMES, REVIEWER, RUN, SAMPLE, STEPS, build
+from fraudai.reports.tour import (
+    NOTE,
+    OUTCOMES,
+    REPOSITORY,
+    REVIEWER,
+    RUN,
+    SAMPLE,
+    STEPS,
+    build,
+)
 
 ANSWER_COLUMNS = {"Fraud", "Criminal", "ExpertJudgement", "fraudScore"}
 
@@ -62,6 +71,8 @@ def test_the_tour_builds_without_databases_and_every_page_keeps_the_rules(tmp_pa
         assert "simulated" in page, name
         assert not re.search(r"fraudulent|guilty|reject", page, re.IGNORECASE), name
         for link in re.findall(r'href="([^"]+)"', page):
+            if link.startswith("https://"):
+                continue  # a web page, such as the repository, not part of the tour
             file, _, part = link.partition("#")
             assert (tmp_path / file).is_file(), f"{name} links to {link}, which does not exist"
             assert not part or f'id="{part}"' in pages[file], f"{name} links to {link}"
@@ -93,3 +104,10 @@ def test_every_replayed_decision_is_labelled_and_nothing_is_saved(tmp_path, monk
     assert {"confirm", "dismiss", "request more information"} <= {
         choice for _, choices, _ in OUTCOMES.values() for choice in choices
     }
+
+
+def test_the_last_page_says_how_to_run_it(tmp_path):
+    build(tmp_path)
+    page = (tmp_path / "results.html").read_text("utf-8")
+    for command in (f"git clone {REPOSITORY}.git", "uv run python -m fraudai.reports.demo"):
+        assert command in page

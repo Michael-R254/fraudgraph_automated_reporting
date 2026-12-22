@@ -6,9 +6,11 @@ Ranks motor insurance claims for fraud review, shows the connections behind each
 
 ## Try it
 
-You need [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). You do not need Docker, passwords or an LLM key. From a copy of this repository:
+You need [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). You do not need Docker, passwords or an LLM key. The repository is private for now, so ask the owner for access first. Then, in a terminal:
 
 ```
+git clone https://github.com/Michael-R254/fraudgraph.git
+cd fraudgraph
 uv run python -m fraudai.reports.demo
 ```
 
@@ -75,7 +77,7 @@ For summaries in step 7, also install [Ollama](https://ollama.com/download) and 
 ## Read more
 
 - [SPEC.md](SPEC.md): what is being built and why
-- [ROADMAP.md](ROADMAP.md): the eight stages and progress so far
+- [ROADMAP.md](ROADMAP.md): the nine stages and progress so far
 - [FILES_NEEDED.md](FILES_NEEDED.md): keys and accounts you must supply
 - [docs/decision-log.md](docs/decision-log.md): choices made and the reasons
 

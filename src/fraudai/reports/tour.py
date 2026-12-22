@@ -28,6 +28,7 @@ from fraudai.settings import ROOT
 SAMPLE = ROOT / "data" / "sample"
 OUTPUT = ROOT / "output" / "tour"
 RUN = 104  # the saved run the tour follows; its packs are in data/sample/packs.json
+REPOSITORY = "https://github.com/Michael-R254/fraudgraph"
 CLAIM = "46_network/3120_12"  # the claim the tour follows (decision 54)
 STEPS = {  # file name -> title, in the order a visitor reads them
     "index": "Start",
@@ -219,6 +220,7 @@ def build(output: Path = OUTPUT, sample: Path = SAMPLE) -> Path:
         "run": run,
         "outcomes": OUTCOMES,
         "development_gain": {k: gain(comparison, k) for k in ("network", "no_network")},
+        "repository": REPOSITORY,
         "reviewer": REVIEWER,
         "note": NOTE,
     }
