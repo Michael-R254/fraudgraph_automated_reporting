@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from fraudai.api.main import app
+from fraudai.audit.decisions import history
 from fraudai.audit.store import read_pack
 from fraudai.db import connect_postgres
 from fraudai.reports.render import KINDS, read_run, save
@@ -32,5 +33,7 @@ def test_a_fetched_report_matches_the_file_the_command_saves(tmp_path):
             for kind in KINDS:
                 answer = API.get(f"/runs/{run_id}/reports/{pack_id}/{kind}")
                 assert answer.status_code == 200
-                page = save(locked, tmp_path, kind, run).read_text(encoding="utf-8")
+                decisions = history(connection, run_id, pack_id)
+                page = save(locked, tmp_path, kind, run, decisions=decisions)
+                page = page.read_text(encoding="utf-8")
                 assert answer.text == page

@@ -72,7 +72,7 @@ def test_blocked_wording_is_never_kept(pretend):
     summary = summarise(PACK)
     assert (summary.status, summary.lines, len(sent)) == (FAILED, (), llm.ATTEMPTS)
     for kind in KINDS:
-        html = report(kind, LOCKED, RUN, summary)
+        html = report(kind, LOCKED, RUN, summary, [])
         assert "Summary unavailable.</strong> The wording did not pass its checks." in html
         assert "65%." not in html.split("Summary")[1]
 
@@ -94,7 +94,7 @@ def test_reports_are_still_made_when_the_llm_cannot_be_used(pretend, problem):
     summary = summarise(PACK)
     assert summary.status == UNREACHABLE
     for kind in KINDS:
-        html = report(kind, LOCKED, RUN, summary)
+        html = report(kind, LOCKED, RUN, summary, [])
         assert "Summary unavailable.</strong> The LLM could not be used." in html
         assert "Why this claim was picked" in html or "What raised the score" in html
 
@@ -108,14 +108,14 @@ def test_the_three_reports_show_the_same_labelled_summary(pretend):
     pretend(GOOD)
     summary = summarise(PACK)
     for kind in KINDS:
-        html = report(kind, LOCKED, RUN, summary)
+        html = report(kind, LOCKED, RUN, summary, [])
         assert 'Links to confirmed cases is flagged. <span class="id">[S1]</span>' in html
         assert "Written by an LLM" in html
         assert "cannot judge meaning" in html
         assert "Summary unavailable" not in html
-    auditor = report("auditor", LOCKED, RUN, summary)
+    auditor = report("auditor", LOCKED, RUN, summary, [])
     assert f"Prompt version: {llm.prompt_version()}" in auditor
-    assert "No LLM was asked" in report("auditor", LOCKED, RUN)
+    assert "No LLM was asked" in report("auditor", LOCKED, RUN, decisions=[])
     assert OFF in report("handler", LOCKED, RUN)
 
 

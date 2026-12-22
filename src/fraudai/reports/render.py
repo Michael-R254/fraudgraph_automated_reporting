@@ -18,6 +18,7 @@ import psycopg
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from psycopg.rows import dict_row
 
+from fraudai.audit.decisions import history
 from fraudai.audit.store import read_pack
 from fraudai.db import connect_postgres
 from fraudai.evidence.pack import LockedPack
@@ -123,13 +124,20 @@ def next_actions(pack: dict, main_facts: list[dict], raised: list[dict]) -> list
 
 
 def report(
-    kind: str, locked: LockedPack, run: dict | None = None, summary: Summary = NO_SUMMARY
+    kind: str,
+    locked: LockedPack,
+    run: dict | None = None,
+    summary: Summary = NO_SUMMARY,
+    decisions: list[dict] | None = None,
 ) -> str:
     """One report as a web page. A pack changed after locking is refused."""
     if kind not in KINDS:
         raise ValueError(f"there is no {kind} report")
     if kind == "auditor" and run is None:
         raise ValueError("the auditor report needs the record of the run")
+    # An empty list means none were made. None means nobody looked, which must not look the same.
+    if kind == "auditor" and decisions is None:
+        raise ValueError("the auditor report needs the decisions, even if there are none")
     pack = locked.read()
     signals = {signal["id"]: signal for signal in pack["signals"]}
     main_facts = [fact for fact in pack["claim"] if fact["name"] in MAIN_FACTS]
@@ -140,6 +148,7 @@ def report(
         pack=pack,
         run=run,
         summary=summary,
+        decisions=decisions,
         claim=pack["claim"][0]["value"],
         ranking={fact["id"]: fact["value"] for fact in pack["ranking"]},
         flagged=any(signal["status"] == FLAGGED for signal in pack["signals"]),
@@ -173,11 +182,12 @@ def save(
     kind: str = "investigator",
     run: dict | None = None,
     summary: Summary = NO_SUMMARY,
+    decisions: list[dict] | None = None,
 ) -> Path:
     # The ID becomes a file name, so it must not be able to point at another folder.
     if not re.fullmatch(r"\w+/\w+", locked.pack_id):
         raise ValueError("the pack ID is not a dataset and a claim")
-    page = report(kind, locked, run, summary)
+    page = report(kind, locked, run, summary, decisions)
     # Two runs can share a pack, so the auditor report also needs the run in its name.
     ending = f"run{run['run_id']}_auditor" if kind == "auditor" else kind
     name = f"{locked.pack_id.replace('/', '_')}_v{locked.version}_{ending}.html"
@@ -192,11 +202,13 @@ def main() -> None:
     with connect_postgres() as connection:
         locked = read_pack(connection, int(sys.argv[1]), sys.argv[2])
         run = read_run(connection, int(sys.argv[1]))
+        decisions = history(connection, int(sys.argv[1]), sys.argv[2])
     # One summary for all three, so the readers are told the same thing.
     summary = NO_SUMMARY if sys.argv[3:] else summarise(locked.read())
     print(f"Summary: {summary.status}. The data is simulated. Reports saved to:")
     for kind in KINDS:
-        print(f"  {save(locked, kind=kind, run=run, summary=summary).relative_to(ROOT)}")
+        saved = save(locked, kind=kind, run=run, summary=summary, decisions=decisions)
+        print(f"  {saved.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

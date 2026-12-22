@@ -48,7 +48,7 @@ Share of the fraud found by checking the top 10% of claims. By chance it would b
 
 A small LLM on your own computer can add a short summary. Code chooses what it must cover and blocks any sentence that does not match the evidence. The reports work without it. [What we found](docs/learning/stage-6.md) includes its limits.
 
-**Not built yet:** the human review flow. n8n is running and can fetch a report, but a reviewer cannot record a decision yet. The [roadmap](ROADMAP.md) shows progress.
+**Human review:** a form in n8n shows a person the reports and records their decision through a small API. n8n holds no fraud logic. Decisions are kept in their own table and appear in the auditor report. The [roadmap](ROADMAP.md) shows progress.
 
 ## Why it starts with a negative result
 

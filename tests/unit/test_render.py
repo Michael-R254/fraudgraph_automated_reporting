@@ -80,7 +80,7 @@ CONFIRMED = [
 
 
 def page(pack, kind="investigator", **run):
-    return report(kind, lock("x/A1", pack), RUN | run)
+    return report(kind, lock("x/A1", pack), RUN | run, decisions=[])
 
 
 def figures(html):
@@ -103,7 +103,7 @@ def check_shared_figures(locked, run):
         wanted[f"{s['id']}.status"] = {s["status"].capitalize()}
         wanted[f"{s['id']}.reason"] = {s["reason"]}
         wanted[f"{s['id']}.innocent"] = {s["innocent_explanation"]}
-    found = {kind: figures(report(kind, locked, run)) for kind in KINDS}
+    found = {kind: figures(report(kind, locked, run, decisions=[])) for kind in KINDS}
     assert found["investigator"] == found["auditor"] == wanted
     assert found["handler"].items() <= wanted.items()
     assert {"K1", "K3", "K4", "C2", "S1.status", "S4.status"} <= set(found["handler"])
@@ -242,12 +242,12 @@ def test_the_handler_is_told_what_to_do_by_the_agreed_rule():
 
 def test_the_auditor_sees_the_run_and_what_was_not_done():
     locked = lock("x/A1", facts(S1={"status": "could not check", "score": None}))
-    html = report("auditor", locked, RUN)
+    html = report("auditor", locked, RUN, decisions=[])
     for value in ("2026-12-20 10:00 UTC", "c" * 40, locked.fingerprint, "s2_times_fewer"):
         assert value in html
     assert "not run for this report" in html
     assert "fraudai.audit.store 7 x/A1" in html
-    assert "Not recorded yet." in section(html, "Human decision")
+    assert "No decision recorded" in section(html, "Human decision")
     assert "Signal score: could not check" in html
     assert locked.content in unescape(html)
     unsaved = page(facts(), "auditor", unsaved_code=True)
@@ -260,3 +260,36 @@ def test_the_auditor_sees_the_run_and_what_was_not_done():
 def test_the_auditor_report_is_right_that_age_and_gender_are_not_used():
     # test_packs.py checks that INPUTS is exactly what the model is given.
     assert not [name for name in INPUTS if re.search("AgePH|Gender", name)]
+
+
+def test_the_auditor_sees_every_decision_and_never_mistakes_unknown_for_none():
+    locked = lock("x/A1", facts())
+    with pytest.raises(ValueError, match="needs the decisions"):
+        report("auditor", locked, RUN)
+    none = section(report("auditor", locked, RUN, decisions=[]), "Human decision")
+    assert "No decision recorded" in none
+    made = [
+        {
+            "decision_id": 4,
+            "made": "2026-12-22 10:00:00 UTC",
+            "decision": "confirm",
+            "reviewer": "AB",
+            "note": "Garage <b>links</b>",
+        },
+        {
+            "decision_id": 9,
+            "made": "2026-12-22 11:00:00 UTC",
+            "decision": "dismiss",
+            "reviewer": "CD",
+            "note": "Repair estimate matches.",
+        },
+    ]
+    html = section(report("auditor", locked, RUN, decisions=made), "Human decision")
+    assert "No decision recorded" not in html
+    assert html.index("D4") < html.index("D9")  # oldest first, so the last is current
+    for value in ("Confirm", "Dismiss", "AB", "CD", "2026-12-22 11:00:00 UTC"):
+        assert value in html
+    assert "<b>" not in html
+    assert "&lt;b&gt;links&lt;/b&gt;" in html
+    for kind in ("investigator", "handler"):
+        assert "Repair estimate" not in report(kind, locked, RUN, decisions=made)

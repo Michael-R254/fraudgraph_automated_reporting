@@ -1,0 +1,276 @@
+{
+  "name": "FraudAI review",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Review a flagged claim",
+        "formDescription": "The data is simulated. The system flags claims for review. A person decides.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your initials",
+              "fieldName": "reviewer",
+              "placeholder": "e.g. AB",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Run",
+              "fieldType": "number",
+              "fieldName": "run",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Claim",
+              "fieldName": "claim",
+              "placeholder": "e.g. 46_network/2692_11",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Choose a claim",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "fraudai-review"
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8000/runs/{{ $json.run }}/reports/{{ $json.claim }}/handler",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "Fetch the handler report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "status-200",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "name": "Did the API send the report?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Decision",
+              "fieldType": "dropdown",
+              "fieldName": "decision",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "confirm"
+                  },
+                  {
+                    "option": "dismiss"
+                  },
+                  {
+                    "option": "request more information"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Note (up to 500 characters)",
+              "fieldType": "textarea",
+              "fieldName": "note",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "=Claim {{ $('Choose a claim').first().json.claim }}, run {{ $('Choose a claim').first().json.run }}",
+          "formDescription": "=Read the <a href=\"http://127.0.0.1:8000/runs/{{ $('Choose a claim').first().json.run }}/reports/{{ $('Choose a claim').first().json.claim }}/handler\" target=\"_blank\">handler report</a> and the <a href=\"http://127.0.0.1:8000/runs/{{ $('Choose a claim').first().json.run }}/reports/{{ $('Choose a claim').first().json.claim }}/investigator\" target=\"_blank\">investigator report</a>.<br><br><b>confirm</b>: pass the claim to an investigator.<br><b>dismiss</b>: no further action.<br><b>request more information</b>: say what is needed in the note.<br><br>The data is simulated.",
+          "buttonLabel": "Save decision"
+        }
+      },
+      "name": "Decide",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        720,
+        -96
+      ],
+      "webhookId": "fraudai-review-decide"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8000/runs/{{ $('Choose a claim').first().json.run }}/decisions/{{ $('Choose a claim').first().json.claim }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ decision: $json.decision, reviewer: $('Choose a claim').first().json.reviewer, note: $json.note }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "Save the decision",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        -96
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "FraudAI review key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Result",
+        "completionMessage": "={{ (() => { try { const b = JSON.parse($json.data ?? $json.body); return b.detail ?? ('Decision ' + b.decision_id + ': ' + b.result + '.') } catch (e) { return $json.error ? 'Could not record: ' + ($json.error.message ?? $json.error) : 'Could not record: the API did not answer.' } })() }}",
+        "options": {}
+      },
+      "name": "Show the result",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        -96
+      ],
+      "webhookId": "fraudai-review-result"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "No report",
+        "completionMessage": "={{ (() => { try { const b = JSON.parse($json.data ?? $json.body); return b.detail ?? ('Decision ' + b.decision_id + ': ' + b.result + '.') } catch (e) { return $json.error ? 'Could not check: ' + ($json.error.message ?? $json.error) : 'Could not check: the API did not answer.' } })() }}",
+        "options": {}
+      },
+      "name": "Show why there is no report",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        720,
+        96
+      ],
+      "webhookId": "fraudai-review-none"
+    }
+  ],
+  "connections": {
+    "Choose a claim": {
+      "main": [
+        [
+          {
+            "node": "Fetch the handler report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch the handler report": {
+      "main": [
+        [
+          {
+            "node": "Did the API send the report?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did the API send the report?": {
+      "main": [
+        [
+          {
+            "node": "Decide",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show why there is no report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide": {
+      "main": [
+        [
+          {
+            "node": "Save the decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save the decision": {
+      "main": [
+        [
+          {
+            "node": "Show the result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

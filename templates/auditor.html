@@ -36,7 +36,17 @@
 
 <section>
   <h2>Human decision</h2>
-  <p><strong>Not recorded yet.</strong> This version of the system cannot record decisions, so this does not mean that nobody has made one.</p>
+  {% if decisions %}<p>The last row is the current decision. Earlier rows are kept, because a decision is never changed or deleted.</p>
+  <div class="wide"><table>
+    <thead><tr><th>Decision ID</th><th>Made</th><th>Decision</th><th>Reviewer</th><th>Note</th></tr></thead>
+    <tbody>
+    {% for d in decisions %}<tr><td>D{{ d.decision_id }}</td><td>{{ d.made }}</td><td>{{ d.decision|capitalize }}</td><td>{{ d.reviewer }}</td><td>{{ d.note }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p>Confirm means the claim is passed to an investigator, who looks into it further. Dismiss means no further action.</p>
+  {% else %}<p><strong>No decision recorded</strong> for this claim in run {{ run.run_id }}, when this report was made.</p>
+  {% endif %}
 </section>
 {% endblock %}
 {% block rest %}

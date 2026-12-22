@@ -69,7 +69,7 @@ Run these from the project folder.
 | Score the baselines | `uv run python -m fraudai.ranking.baseline` |
 | Run the stage 2 connection test | `uv run python -m fraudai.ranking.quick_links` |
 | Start the databases and n8n | `docker compose up -d --wait` |
-| Open n8n (the review flow) | http://localhost:5678 |
+| Open n8n, then the "FraudAI review" workflow (start the API first) | http://localhost:5678 |
 | Load the graph (databases must be running) | `uv run python -m fraudai.graph.load` |
 | Check the graph against the files | `uv run python -m fraudai.graph.checks` |
 | Compare the rankings and write the review list (databases must be running) | `uv run python -m fraudai.ranking.compare` |

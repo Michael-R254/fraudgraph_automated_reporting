@@ -21,6 +21,7 @@ The Kaggle healthcare files are no longer needed by the current version. Only th
   - Why: n8n runs on your computer and asks you to create a login on first use.
   - Where from: you choose it.
   - Save to: your password manager.
+- [x] **`REVIEW_API_KEY` in `.env`** (required, stage 7). Lets n8n save decisions. Made by the owner and pasted into n8n's "FraudAI review key" credential
 - [ ] **5 to 8 people for the reader test** (required for RQ3, stage 8)
   - Why: to compare tailored reports with a generic summary.
   - Where from: people you know.

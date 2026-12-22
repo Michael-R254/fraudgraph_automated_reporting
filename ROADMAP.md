@@ -4,13 +4,13 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 22 December 2026, after task 7.2.
+Updated 22 December 2026, during task 7.3.
 
 - **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 6, and tasks 7.1, 7.2 and 8.1. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
 - **Next, in this order:**
-  1. Task 7.3: the review and decision flow. Then save a new pair of permanent runs (decision 45).
+  1. Finish task 7.3: save a new pair of permanent runs (decision 45), record one real decision on it, and write `docs/learning/stage-7.md`.
 - **Still to decide:** how employers will see the project. Make the repository public, or invite people.
-- **GitHub checks:** the owner confirmed that they passed up to commit `59c1549`, task 7.1.
+- **GitHub checks:** the owner confirmed that they passed up to commit `a954d77`, task 7.2.
 - **Not opened:** the fraud answers for the final pair (seed 49).
 
 **Things the next tasks must allow for**
@@ -28,9 +28,11 @@ Updated 22 December 2026, after task 7.2.
 - The checker cannot judge meaning. A known miss is written down as a test: a false sentence with a real ID. Look for this in task 8.3.
 - LLM settings are in `reports/llm.py`, not `config/settings.yaml`, because changing the settings code would stop earlier runs from being rebuilt.
 - Summaries are accurate but add little to the supplied wording, and are not saved in Postgres. Ask readers about them in task 8.4.
-- The auditor report says that human decisions are not recorded yet. Task 7.3 must change that.
 - n8n 3.6.8 runs in Docker, on its own network, and is open only to this computer. Its image is 2 GB, kept with Docker's files on E:. The owner's practice workflow, `Practise : Fetch a Report`, is not in Git. Start the API before using it, or n8n shows a refused connection.
-- The API has no key, because it only reads. Task 7.3 will let it save decisions, so it needs a secret key then. Also decide whether to record the summary a reviewer saw, because summaries are not saved.
+- Saving a decision needs `REVIEW_API_KEY`. Reading reports needs no key. The review form shows reports without an LLM summary, so there is no unsaved summary to record.
+- Decisions are permanent. Run 21 holds practice decision D1, made while testing the form.
+- The review form has no login of its own. That is acceptable while n8n is open only to this computer and the form is not published. Before publishing or sharing it, add a Basic Auth login to the "Choose a claim" step and take the initials from that login.
+- Code in `src/fraudai/api` and `audit/decisions.py` can no longer stop a run being rebuilt, because it cannot change a pack.
 - The demo makes investigator reports only, because its sample has no run record.
 - The demo has no "could not check" example, because none of the 294 saved packs has one.
 - The investigator report suggests only one check when no signal is flagged, which is most claims. Some reasons also read oddly, such as more connections lowering a score. Ask about both in the reader test (task 8.4).

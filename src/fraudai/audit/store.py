@@ -24,8 +24,16 @@ from fraudai.settings import ROOT, Settings, load_settings
 from fraudai.signals import COULD_NOT_CHECK
 
 SAME, DIFFERENT = "same", "different"
-# Everything that can change a pack, apart from settings. Reports only show packs.
-CODE = ["src", ":(exclude)src/fraudai/reports", "cypher", "uv.lock"]
+# Everything that can change a pack, apart from settings. Reports, the API and decisions only
+# read packs. uv.lock is included, so a new package still counts as a change.
+CODE = [
+    "src",
+    ":(exclude)src/fraudai/reports",
+    ":(exclude)src/fraudai/api",
+    ":(exclude)src/fraudai/audit/decisions.py",
+    "cypher",
+    "uv.lock",
+]
 
 
 def _git(*arguments: str, folder: Path) -> subprocess.CompletedProcess:

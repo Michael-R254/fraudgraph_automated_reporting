@@ -72,6 +72,13 @@ def test_code_changes_are_noticed(tmp_path):
     reports.mkdir(parents=True)
     (reports / "page.py").write_text("new\n")
     assert not code_differs(commit, tmp_path)  # reports cannot change a pack
+    for name in ("src/fraudai/api/main.py", "src/fraudai/audit/decisions.py"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("new\n")
+    assert not code_differs(commit, tmp_path)  # nor can the API or decisions
+    (tmp_path / "src/fraudai/audit/store.py").write_text("new\n")
+    assert code_differs(commit, tmp_path)  # but the rest of audit can
+    (tmp_path / "src/fraudai/audit/store.py").unlink()
 
     (tmp_path / "src/b.py").write_text("new\n")
     assert code_differs(commit, tmp_path)  # a new file Git does not know about
