@@ -25,6 +25,8 @@ The tour takes about five minutes. It follows one claim from the simulator to a 
 
 It uses saved results and does not work out the ranking again. The full steps are below.
 
+To see the reports without running anything, look at the [example reports](docs/example-reports.md) for one claim, with a section-by-section guide to how each is built.
+
 ## What it found
 
 The same method was tested on two simulated datasets with the same claims and connections. In one, fraud was made more likely near other fraud. In the other, it was not. A sound method should find that connections help in the first and not in the second.

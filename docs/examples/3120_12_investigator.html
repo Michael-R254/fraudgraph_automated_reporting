@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Claim 3120_12: investigator report</title>
+<style>
+  /* A claim file: a white sheet on a grey-blue desk. Fonts already on the computer, because the
+     security rule above blocks web fonts. Colour always comes with words or a border style. */
+  :root {
+    --ink: #1b2a3a; --slate: #586776; --rule: #d9dfe6; --desk: #eef1f4; --paper: #fff;
+    --flag: #a15c07; --flag-tint: #fcf6ec; --unchecked: #6d28d9; --unchecked-tint: #f4effd;
+    --label: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.55 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--desk); margin: 0; padding: 2rem 1rem; font-variant-numeric: tabular-nums; }
+  main { background: var(--paper); max-width: 54rem; margin: 0 auto; padding: 2.5rem 3rem 3rem; border: 1px solid var(--rule); }
+  h1, h2, h3, th, .strip, .kind { font-family: var(--label); }
+  h1 { font-size: 2.1rem; font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: -.01em; }
+  .kind { font-size: 1.05rem; color: var(--slate); margin: .25rem 0 .6rem; }
+  h2 { font-size: 1.2rem; font-weight: 600; margin: 2.4rem 0 .7rem; padding-bottom: .3rem; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.02rem; font-weight: 600; margin: 0; }
+  p { margin: .4rem 0; max-width: 46rem; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: .5rem .7rem .5rem 0; border-bottom: 1px solid var(--rule); }
+  thead th { font-weight: 600; font-size: .9rem; color: var(--slate); border-bottom: 2px solid var(--rule); }
+  .long td { overflow-wrap: anywhere; } /* fingerprints only: a split number could be misread */
+  .wide { overflow-x: auto; }
+  .id { font: .72rem/1 ui-monospace, Consolas, monospace; color: var(--slate); white-space: nowrap; letter-spacing: .02em; vertical-align: .1em; }
+  td.id { vertical-align: top; line-height: 2.16; } /* the same line height as the row's text, so it sits on its first line */
+  td[data-fact$=".effect"] { white-space: nowrap; }
+  .notice { border-left: 3px solid var(--rule); padding: .1rem 0 .1rem 1rem; margin: 1rem 0 0; color: var(--slate); }
+  .notice p { margin: .15rem 0; }
+
+  /* The signal strip: the four results at a glance. */
+  .strip { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+  .strip li { padding: .55rem .75rem .6rem; border: 1px solid var(--rule); border-top-width: 4px; line-height: 1.25; }
+  .strip .result { display: block; font-weight: 600; margin-bottom: .2rem; }
+  .strip .name { font-size: .92rem; }
+  .strip .t-flagged { border-color: var(--flag); background: var(--flag-tint); }
+  .strip .t-flagged .result { color: var(--flag); }
+  .strip .t-clear .result { color: var(--slate); font-weight: 400; }
+  .strip .t-unchecked { border: 2px dashed var(--unchecked); border-top-width: 4px; background: var(--unchecked-tint); }
+  .strip .t-unchecked .result { color: var(--unchecked); }
+
+  /* Signals in full: flagged ones stand out, nothing found stays quiet, could not check is dashed. */
+  .signal { border-left: 4px solid var(--rule); padding: .7rem 1rem; margin: .8rem 0; break-inside: avoid; }
+  .signal.flagged { border-left: 6px solid var(--flag); background: var(--flag-tint); }
+  .signal.nothing-found { color: var(--slate); }
+  .signal.nothing-found h3 { color: var(--ink); }
+  .signal.could-not-check { border: 2px dashed var(--unchecked); border-left-width: 6px; background: var(--unchecked-tint); }
+  .status { font-weight: 600; }
+  .flagged .status { color: var(--flag); }
+  .could-not-check .status { color: var(--unchecked); }
+  tr.flagged td:first-child { border-left: 6px solid var(--flag); padding-left: .5rem; }
+  tr.nothing-found td:first-child { border-left: 6px solid var(--rule); padding-left: .5rem; }
+  tr.could-not-check td:first-child { border-left: 6px dashed var(--unchecked); padding-left: .5rem; }
+
+  .next { border-left: 6px solid var(--ink); background: var(--desk); padding: .8rem 1rem; font-size: 1.1rem; }
+  .next ol { margin: 0; padding-left: 1.3rem; }
+  ol { padding-left: 1.4rem; }
+  li { margin: .25rem 0; }
+  .made { color: var(--slate); font-size: .9rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; background: var(--desk); padding: .7rem 1rem; }
+
+  @media (max-width: 40rem) {
+    body { padding: 0; }
+    main { padding: 1.5rem 1.1rem; border: 0; }
+    .strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  
+  @media print {
+    body { background: none; padding: 0; }
+    main { border: 0; padding: 0; max-width: none; }
+    .strip li, .signal, .next, tr td:first-child { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    thead { display: table-header-group; } tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Claim 3120_12</h1>
+  <p class="kind">Investigator report</p>
+  <p>Number <span data-fact="K1">3</span> of <span data-fact="K3">1,465</span> new claims, of which <span data-fact="K4">147</span> were sent for review. <span class="id">[K1, K3, K4]</span></p>
+  <ul class="strip" aria-label="The four signals">
+    <li class="t-flagged"><span class="result" data-fact="S1.status">Flagged</span><span class="name">Links to confirmed cases</span> <span class="id">[S1]</span></li>
+    <li class="t-flagged"><span class="result" data-fact="S2.status">Flagged</span><span class="name">Unusual connections</span> <span class="id">[S2]</span></li>
+    <li class="t-flagged"><span class="result" data-fact="S3.status">Flagged</span><span class="name">Repeat claims</span> <span class="id">[S3]</span></li>
+    <li class="t-clear"><span class="result" data-fact="S4.status">Nothing found</span><span class="name">High claim for the car</span> <span class="id">[S4]</span></li>
+    
+  </ul>
+  <div class="notice">
+    <p>All data is simulated. <span class="id">[N1]</span></p>
+    <p>This claim was picked for a person to review. A person decides what happens next. <span class="id">[N2]</span></p>
+    <p>The reasons show how the model worked out the score. They are not suspicious in themselves. <span class="id">[N3]</span></p>
+    
+  </div>
+</header>
+
+<section>
+  <h2>Summary</h2>
+  <p>Links to confirmed cases is flagged, because 11 of 17 checked claims connected to this one (65%) are confirmed in the simulated data and the usual rate is 5%. <span class="id">[S1]</span></p>
+  <p>Unusual connections is flagged, because connected to 17 other claims and the usual number for claims without a broker is 26. <span class="id">[S2]</span></p>
+  <p>Repeat claims is flagged, because there was 1 earlier claim on the same policy in the year before this one. <span class="id">[S3]</span></p>
+  <p>The share of connected, checked claims that are confirmed is 64.7%, against 4.2% for a typical checked claim, and this raised the score. <span class="id">[R1]</span></p>
+  <p>A possible innocent explanation is that a busy garage or broker is linked to many claims, so some links to confirmed cases are expected. <span class="id">[S1]</span></p>
+  <p class="made"><em>Written by an LLM, granite4.2:8b (f586c02fdecd), from the evidence below. Every sentence passed automatic checks, but they cannot judge meaning. Rely on the evidence.</em></p>
+  </section>
+
+<section>
+  <h2>Why this claim was picked</h2>
+  
+  <div class="wide"><table>
+    <thead><tr><th>ID</th><th>Effect</th><th>Detail</th><th>This claim</th><th>Typical checked claim</th></tr></thead>
+    <tbody>
+    <tr><td class="id">R1</td><td data-fact="R1.effect">Raised the score</td><td>Share of connected, checked claims that are confirmed</td><td data-fact="R1.value">64.7%</td><td data-fact="R1.typical">4.2%</td></tr>
+    <tr><td class="id">R2</td><td data-fact="R2.effect">Raised the score</td><td>Car value</td><td data-fact="R2.value">59,545.60</td><td data-fact="R2.typical">13,789.00</td></tr>
+    <tr><td class="id">R3</td><td data-fact="R3.effect">Raised the score</td><td>Has a broker</td><td data-fact="R3.value">no</td><td data-fact="R3.typical">50% of checked claims do</td></tr>
+    <tr><td class="id">R4</td><td data-fact="R4.effect">Lowered the score</td><td>Car age in years</td><td data-fact="R4.value">4.3</td><td data-fact="R4.typical">7.7</td></tr>
+    
+    </tbody>
+  </table></div>
+
+</section>
+
+<section>
+  <h2>The four signals</h2>
+  
+  <article class="signal flagged">
+    
+    <h3>Links to confirmed cases <span class="id">[S1]</span></h3>
+    <p class="status" data-fact="S1.status">Flagged</p>
+    <p data-fact="S1.reason">11 of 17 checked claims connected to this one (65%) are confirmed in the simulated data. The usual rate is 5%. This is at or above the cut-off of 3 times the usual rate.</p>
+    <p><strong>Possible innocent explanation:</strong> <span data-fact="S1.innocent">A busy garage or broker is linked to many claims, so some links to confirmed cases are expected.</span></p>
+
+  </article>
+  <article class="signal flagged">
+    
+    <h3>Unusual connections <span class="id">[S2]</span></h3>
+    <p class="status" data-fact="S2.status">Flagged</p>
+    <p data-fact="S2.reason">Connected to 17 other claims. The usual number for claims without a broker is 26. This is at or beyond the cut-off of 1.5 times fewer. It shares people with 0 other claims. The average for claims naming as many people is 0.9. This is below the cut-off of 3 times the average.</p>
+    <p><strong>Possible innocent explanation:</strong> <span data-fact="S2.innocent">Family, friends or a regular driver can appear on several claims. A quiet garage or a simple accident leaves a claim with few connections.</span></p>
+
+  </article>
+  <article class="signal flagged">
+    
+    <h3>Repeat claims <span class="id">[S3]</span></h3>
+    <p class="status" data-fact="S3.status">Flagged</p>
+    <p data-fact="S3.reason">There was 1 earlier claim on the same policy in the year before this one.</p>
+    <p><strong>Possible innocent explanation:</strong> <span data-fact="S3.innocent">Bad luck, or a driver who covers many miles, can lead to repeat claims.</span></p>
+
+  </article>
+  <article class="signal nothing-found">
+    
+    <h3>High claim for the car <span class="id">[S4]</span></h3>
+    <p class="status" data-fact="S4.status">Nothing found</p>
+    <p data-fact="S4.reason">The claim is for 679.90 and the car is worth 59,545.60, so the claim is 1.1% of the car&#39;s value. This is below the cut-off of 50%.</p>
+    <p><strong>Possible innocent explanation:</strong> <span data-fact="S4.innocent">An older car can be worth little but still cost a lot to repair. On a third-party (TPL) policy, the claim may be for damage to others, so the value of this car says less.</span></p>
+
+  </article>
+  
+</section>
+
+<section>
+  <h2>Connections</h2>
+  
+  <p>These are the claims behind the signals, not every connected claim. A connection does not mean that anyone did anything wrong.</p>
+  <div class="wide"><table>
+    <thead><tr><th>ID</th><th>Claims</th><th>Linked through</th><th>What is known</th></tr></thead>
+    <tbody>
+    <tr><td class="id">S1</td><td>11 claims: 1088_11, 1449_14, 2094_31, 2693_12, 4797_11, 5049_13, 5601_11, 714_11, 7919_12, 957_13, 9589_11</td><td>Garage 144</td><td>Confirmed in the simulated data</td></tr>
+    <tr><td class="id">S3</td><td>3120_11</td><td>Same policy, 0.65 years before</td><td>Not confirmed, or not checked yet</td></tr>
+    
+    </tbody>
+  </table></div>
+  
+
+</section>
+
+<section>
+  <h2>What we could not check</h2>
+  
+  <p>All four signals could be checked. <span class="id">[S1, S2, S3, S4]</span></p>
+  
+
+</section>
+
+<section>
+  <h2>Suggested first checks</h2>
+  
+  <ol>
+  <li>Find out how Garage 144 came to be on this claim. It links to 11 of the 11 confirmed claims. <span class="id">[S1]</span></li>
+  <li>Check that everyone involved is named on the claim form. <span class="id">[S2]</span></li>
+  <li>Compare the damage with the earlier claims on this policy: 3120_11. <span class="id">[S3]</span></li>
+  <li>Check the details that moved the score against the claim form. <span class="id">[R1, R2, R3, R4]</span></li>
+  
+  </ol>
+
+</section>
+
+<section>
+  <h2>Claim facts and source</h2>
+  
+  <div class="wide"><table>
+    <thead><tr><th>ID</th><th>Fact</th><th>Value</th></tr></thead>
+    <tbody>
+    <tr><td class="id">C1</td><td>Claim</td><td data-fact="C1">3120_12</td></tr>
+    <tr><td class="id">C2</td><td>Claim amount</td><td data-fact="C2">679.90</td></tr>
+    <tr><td class="id">C3</td><td>Car value</td><td data-fact="C3">59,545.60</td></tr>
+    <tr><td class="id">C4</td><td>Car age in years</td><td data-fact="C4">4.26</td></tr>
+    <tr><td class="id">C5</td><td>Type of cover</td><td data-fact="C5">TPL</td></tr>
+    <tr><td class="id">C6</td><td>Contracts the policyholder has</td><td data-fact="C6">2</td></tr>
+    <tr><td class="id">C7</td><td>Other people named</td><td data-fact="C7">1</td></tr>
+    <tr><td class="id">C8</td><td>Garage</td><td data-fact="C8">Garage 144</td></tr>
+    <tr><td class="id">C9</td><td>Broker</td><td data-fact="C9">None recorded</td></tr>
+    <tr><td class="id">K1</td><td>Place on the list</td><td data-fact="K1">3</td></tr>
+    <tr><td class="id">K2</td><td>Score from 0 to 1, used only to put claims in order</td><td data-fact="K2">0.73</td></tr>
+    <tr><td class="id">K3</td><td>New claims ranked</td><td data-fact="K3">1,465</td></tr>
+    <tr><td class="id">K4</td><td>Claims sent for review</td><td data-fact="K4">147</td></tr>
+    
+    </tbody>
+  </table></div>
+
+  <p>Evidence pack 46_network/3120_12, version 1. Dataset 46_network, data fingerprint 5b0ca2f05f41.</p>
+  <p>Pack fingerprint: <span class="id" style="white-space: normal; overflow-wrap: anywhere">1bdeab6d9ee4e562ecdb8c4a3f8ea50b9092a361d4ec1f49e4a5e5dadb571723</span></p>
+</section>
+
+</main>
+</body>
+</html>
