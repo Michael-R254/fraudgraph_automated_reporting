@@ -111,3 +111,30 @@ def test_the_last_page_says_how_to_run_it(tmp_path):
     page = (tmp_path / "results.html").read_text("utf-8")
     for command in (f"git clone {REPOSITORY}.git", "uv run python -m fraudai.reports.demo"):
         assert command in page
+
+
+def test_no_label_in_the_drawing_is_covered_by_a_circle_or_a_line(tmp_path):
+    build(tmp_path)
+    svg = (tmp_path / "loading.html").read_text("utf-8").split("<svg")[1].split("</svg>")[0]
+    shapes = [
+        (tag, dict(re.findall(r'([\w-]+)="([^"]*)"', attributes)), text)
+        for tag, attributes, text in re.findall(r"<(line|circle|text) ([^>]*)>([^<]*)", svg)
+    ]
+    dots = []  # x, y and radius: circles as they are, lines as 101 small dots
+    for tag, a, _ in shapes:
+        if tag == "circle":
+            dots.append((float(a["cx"]), float(a["cy"]), float(a["r"])))
+        elif tag == "line":
+            x1, y1, x2, y2 = (float(a[k]) for k in ("x1", "y1", "x2", "y2"))
+            dots += [(x1 + (x2 - x1) * n / 100, y1 + (y2 - y1) * n / 100, 1) for n in range(101)]
+    labels = [(a, text) for tag, a, text in shapes if tag == "text"]
+    assert len(labels) == 15  # the claim, its garage, its earlier claim, 11 confirmed and "6 more"
+    for a, text in labels:
+        size = float(a["font-size"])
+        width = 0.55 * size * len(text)  # about the width of the letters on screen
+        left = float(a["x"]) - width * {"middle": 0.5, "end": 1}.get(a.get("text-anchor"), 0)
+        top, bottom = float(a["y"]) - 0.8 * size, float(a["y"])
+        for x, y, r in dots:
+            across = max(left - x, 0, x - left - width)
+            down = max(top - y, 0, y - bottom)
+            assert across**2 + down**2 >= r**2, f"{text} is covered at {x:.0f}, {y:.0f}"

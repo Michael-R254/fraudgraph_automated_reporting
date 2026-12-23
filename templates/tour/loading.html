@@ -34,7 +34,7 @@
   <rect x="{{ d.garage_at[0] - 16 }}" y="{{ d.garage_at[1] - 16 }}" width="32" height="32" fill="#fff" stroke="#1b2a3a" stroke-width="3"/>
   <text x="{{ d.garage_at[0] - 24 }}" y="{{ d.garage_at[1] - 22 }}" font-size="13" text-anchor="end" font-weight="600">{{ d.garage }}</text>
   <circle cx="130" cy="200" r="22" fill="#1b2a3a"/>
-  <text x="130" y="240" font-size="15" text-anchor="middle" font-weight="600">{{ d.claim }}</text>
+  <text x="130" y="168" font-size="15" text-anchor="middle" font-weight="600">{{ d.claim }}</text>
 </svg>
 <p><strong>Key:</strong> the dark circle is claim {{ d.claim }}. The square is the garage. Filled orange circles are claims confirmed in the simulated data. The open circle stands for {{ d.others }} other claims at the garage. The dashed line is an earlier claim on the same policy.</p>
 <p>A shared garage is common and innocent in itself. The drawing shows why the system looks closer, not that anything is wrong.</p>

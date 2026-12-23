@@ -132,11 +132,12 @@ def drawing(pack: dict) -> dict:
     ]
     others = signals["S2"]["evidence"]["through_garage"] - len(confirmed)
     around = [(name, True) for name in confirmed] + ([(f"{others} more", False)] if others else [])
-    centre, radius = (360, 200), 150
+    centre, radius, top = (360, 200), 175, 46
     points = []
     for n, (label, is_confirmed) in enumerate(around):
-        angle = math.radians(-80 + 160 * n / max(len(around) - 1, 1))
-        x, y = centre[0] + radius * math.cos(angle), centre[1] + radius * math.sin(angle)
+        # Even steps down the page, not around the curve, so no circle covers the label above it.
+        y = top + 2 * (centre[1] - top) * n / max(len(around) - 1, 1)
+        x = centre[0] + math.sqrt(radius**2 - (y - centre[1]) ** 2)
         points.append({"x": round(x), "y": round(y), "label": label, "confirmed": is_confirmed})
     earlier = [e["claim"] for e in signals["S3"]["evidence"]["earlier"]]
     return {
