@@ -15,8 +15,8 @@ This 88-second video follows one claim through the Neo4j graph, the reports writ
 You need [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). You do not need Docker, passwords or an LLM key. In a terminal:
 
 ```
-git clone https://github.com/Michael-R254/fraudgraph.git
-cd fraudgraph
+git clone https://github.com/Michael-R254/fraudgraph_automated_workflow.git
+cd fraudgraph_automated_workflow
 uv run python -m fraudai.reports.demo
 ```
 

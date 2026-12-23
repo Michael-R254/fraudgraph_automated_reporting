@@ -28,7 +28,7 @@ from fraudai.settings import ROOT
 SAMPLE = ROOT / "data" / "sample"
 OUTPUT = ROOT / "output" / "tour"
 RUN = 104  # the saved run the tour follows; its packs are in data/sample/packs.json
-REPOSITORY = "https://github.com/Michael-R254/fraudgraph"
+REPOSITORY = "https://github.com/Michael-R254/fraudgraph_automated_workflow"
 CLAIM = "46_network/3120_12"  # the claim the tour follows (decision 54)
 STEPS = {  # file name -> title, in the order a visitor reads them
     "index": "Start",
