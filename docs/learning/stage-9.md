@@ -35,7 +35,6 @@ A guided tour that shows the whole system in about five minutes, with nothing to
 - Nobody other than the owner has tried the tour, so whether a recruiter gets through it in five minutes is open.
 - The review is a replay, not the live n8n flow.
 - The tour shows reports without a summary, because the language model runs only on the owner's computer.
-- The repository is private, so a recruiter can see the tour only if the owner sends the folder or the repository is opened to them.
 
 ## Likely interview questions
 

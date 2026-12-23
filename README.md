@@ -6,7 +6,7 @@ Ranks motor insurance claims for fraud review, shows the connections behind each
 
 ## Try it
 
-You need [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). You do not need Docker, passwords or an LLM key. The repository is private for now, so ask the owner for access first. Then, in a terminal:
+You need [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). You do not need Docker, passwords or an LLM key. In a terminal:
 
 ```
 git clone https://github.com/Michael-R254/fraudgraph.git
@@ -63,7 +63,7 @@ The first version used public healthcare claims. A rule agreed in advance said t
 
 You also need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
-1. Copy `.env.example` to `.env` and set two different passwords.
+1. Copy `.env.example` to `.env` and replace the three placeholder values, as its comments say.
 2. Start the databases: `docker compose up -d --wait neo4j postgres`
 3. Make the data, which takes a few minutes: `uv run python simulator/make_data.py`
 4. Load the graph: `uv run python -m fraudai.graph.load`
@@ -74,6 +74,17 @@ You also need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 For summaries in step 7, also install [Ollama](https://ollama.com/download) and run `ollama pull granite4.2:8b`.
 
+### Try the review form
+
+After step 6, a person can review a listed claim in [n8n](https://n8n.io/), which runs in Docker on your computer only.
+
+1. Start n8n too: `docker compose up -d --wait`
+2. Open http://localhost:5678 and create an n8n login. It is stored on your computer only.
+3. Import the workflow file `n8n/workflows/review.json`.
+4. Add a "Header Auth" credential named `FraudAI review key`, with the name `X-Review-Key` and your `REVIEW_API_KEY` from `.env` as the value.
+5. Start the API in its own terminal: `uv run python -m fraudai.api.main` (Ctrl+C stops it).
+6. Open the workflow's form, enter your initials, the run number from step 6 and a listed claim, then choose a decision. Decisions are permanent, and the auditor report from step 7 shows them.
+
 ## Read more
 
 - [SPEC.md](SPEC.md): what is being built and why
@@ -81,4 +92,12 @@ For summaries in step 7, also install [Ollama](https://ollama.com/download) and 
 - [FILES_NEEDED.md](FILES_NEEDED.md): keys and accounts you must supply
 - [docs/decision-log.md](docs/decision-log.md): choices made and the reasons
 
-This is a personal portfolio project. It is not for live use. The data is made with [iFraudSimulator](https://github.com/BavoDC/iFraudSimulator) by Campo and Antonio.
+## How this was built
+
+I built this project with an AI coding assistant, Claude Code, as a way to learn. I agreed the rules in [CLAUDE.md](CLAUDE.md), agreed every decision and pass mark in the [decision log](docs/decision-log.md) before seeing results, and reviewed the results. The assistant wrote most of the code and explained it as we went. After each stage it wrote a one-page note for me to learn from, in [docs/learning/](docs/learning/), including questions I should be able to answer about it.
+
+## Licence
+
+This project's code is under the [MIT licence](LICENSE). The data is made with [iFraudSimulator](https://github.com/BavoDC/iFraudSimulator) by Campo and Antonio, which is GPL-3: the Docker image downloads one fixed version, and none of its code is copied here. n8n runs from its own Docker image, under [n8n's Sustainable Use License](https://github.com/n8n-io/n8n/blob/master/LICENSE.md).
+
+This is a personal portfolio project. It is not for live use.
