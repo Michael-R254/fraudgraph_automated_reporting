@@ -21,7 +21,7 @@ The owner is learning as we build. Use plain English and short sentences. Explai
 - **Before a task:** in two or three sentences, say what you are about to do and why. Name the files you will change.
 - **During a task:** speak up only for a decision, a surprise or a problem. Do not narrate every command.
 - **After a task:** say what changed, how we know it works, and one thing worth understanding. Point to the most important file or function to read.
-- **After a stage:** add a one-page summary to `docs/learning/stage-N.md` covering what we built, how it works, the choices we made, its limits and three likely interview questions with short answers. Then ask the owner three questions, one at a time, to check understanding.
+- **After a stage:** add a one-page summary to `docs/learning/stage-N.md` (kept on the owner's computer, not in Git) covering what we built, how it works, the choices we made, its limits and three likely interview questions with short answers. Then ask the owner three questions, one at a time, to check understanding.
 
 When there is a real choice, give the options, the trade-off and your recommendation. If the owner says "simpler", explain it again with an everyday comparison and no code.
 
@@ -50,7 +50,7 @@ When there is a real choice, give the options, the trade-off and your recommenda
 
 ## Files and access
 
-- `FILES_NEEDED.md` lists everything the owner must supply. Check it before starting a task and keep it up to date.
+- `FILES_NEEDED.md` (kept on the owner's computer, not in Git) lists everything the owner must supply. Check it before starting a task and keep it up to date.
 - If a needed file or key is missing, ask the owner and say where to save it. Never invent a substitute or use an unofficial copy.
 - Never ask for a password or key in chat, and never print one. The owner adds keys to `.env`.
 - Never overwrite, move or delete an existing file without asking.

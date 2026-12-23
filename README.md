@@ -53,7 +53,7 @@ Share of the fraud found by checking the top 10% of claims. By chance it would b
 5. **Lock:** save the evidence for each listed claim with a fingerprint, so any change is noticed and an old flag can be rebuilt.
 6. **Report:** make web pages from the locked evidence for three readers: an investigator, a claims handler and an auditor.
 
-A small LLM on your own computer can add a short summary. Code chooses what it must cover and blocks any sentence that does not match the evidence. The reports work without it. [What we found](docs/learning/stage-6.md) includes its limits.
+A small LLM on your own computer can add a short summary. Code chooses what it must cover and blocks any sentence that does not match the evidence. The reports work without it. The [results](docs/results.md) include its limits.
 
 **Human review:** a form in n8n shows a person the reports and records their decision through a small API. n8n holds no fraud logic. Decisions are kept in their own table and appear in the auditor report. The [roadmap](ROADMAP.md) shows progress.
 
@@ -115,12 +115,11 @@ After step 6, a person can review a listed claim in [n8n](https://n8n.io/), whic
 
 - [SPEC.md](SPEC.md): what is being built and why
 - [ROADMAP.md](ROADMAP.md): the nine stages and progress so far
-- [FILES_NEEDED.md](FILES_NEEDED.md): keys and accounts you must supply
 - [docs/decision-log.md](docs/decision-log.md): choices made and the reasons
 
 ## How this was built
 
-I built this project with an AI coding assistant, Claude Code, as a way to learn. I agreed the rules in [CLAUDE.md](CLAUDE.md), agreed every decision and pass mark in the [decision log](docs/decision-log.md) before seeing results, and reviewed the results. The assistant wrote most of the code and explained it as we went. After each stage it wrote a one-page note for me to learn from, in [docs/learning/](docs/learning/), including questions I should be able to answer about it.
+I built this project with an AI coding assistant, Claude Code, as a way to learn. I agreed the rules in [CLAUDE.md](CLAUDE.md), agreed every decision and pass mark in the [decision log](docs/decision-log.md) before seeing results, and reviewed the results. The assistant wrote most of the code and explained it as we went.
 
 ## Licence
 
