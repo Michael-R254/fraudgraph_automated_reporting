@@ -4,12 +4,12 @@ Status: **approved 18 December 2026**, including the stage 2 decision rule. `SPE
 
 ## Where we are
 
-Updated 22 December 2026, after stage 9.
+Updated 23 December 2026, after stage 9 and the rehearsal for going public.
 
 - **Done:** stage 1, the healthcare study (a negative result, now finished), stage 2 (the owner decided to continue, as the rule said), stages 3 to 9. Task 8.3 was done by the assistant, and RQ3 in task 8.4 was designed but not run: see below. Stage 8's pass check is met: `docs/results.md` has a result for every hoped-for outcome in SPEC.md. Task 8.1 completed the smallest version to show an employer. The stage 6 questions have been asked and answered.
 - **Next:** no stage is planned. The open items below can be done in any order. Stage 9's pass check is met on a fresh copy, but whether a recruiter gets through the tour in five minutes needs someone other than the owner, and is open.
 - **Still open:** the three stage 8 questions for the owner, from `docs/learning/stage-8.md`, skipped at the owner's choice. RQ3, the reader test. It was designed but not run, at the owner's choice (decision 53). The pages and sheets are ready, so it can be run later as decision 51 or 52 describes. Also still open: the hand check of 100 sentences that SPEC.md asks for. Task 8.3 was marked by the assistant at the owner's choice (decision 50): 98 of 101 supported. The owner's sheet, `output/sentence_check/sheet.csv`, is still empty, and can be filled in and scored later with `sentence_check score`.
-- **Going public (decision 55):** the documents are ready. Still to do: confirm GitHub's checks are green, rehearse the full run on a fresh copy, then the owner makes the repository public.
+- **Going public (decision 55):** the documents are ready, and a full run on a fresh copy from GitHub passed on 23 December 2026: the data matched its checksums, the comparison and sample packs were identical, all 405 tests passed, and a decision was saved through n8n. The README's n8n steps were fixed after it. Still to do: confirm GitHub's checks are green, then the owner makes the repository public.
 - **GitHub checks:** commits `81e42d2` and `9bdbe02` failed, because a test expected the wrong answer from an empty database. The owner confirmed that the fix, `dd33552`, passed.
 - **Opened once:** the final pair (seed 49), on 22 December 2026. The rule was met again, with a smaller gain: see `docs/model-document.md`. Its record, `data/processed/final_test.csv`, must be kept. `final_test run` refuses to run again.
 
