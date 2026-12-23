@@ -4,6 +4,12 @@ Ranks motor insurance claims for fraud review, shows the connections behind each
 
 **All the data is simulated.** A good result here shows that the method finds a pattern planted on purpose. It does not show that it catches real fraud.
 
+## Watch the demo
+
+[![A graph of claim 3120_12, its garage and the 17 other claims repaired there. Click to watch the 88-second demo.](docs/video/fraudai-demo.png)](docs/video/fraudai-demo.mp4)
+
+The video follows one claim through the Neo4j graph, the reports written by code and the n8n review form, then gives the results. It has captions, and the voice is AI-generated. The n8n scene is a drawing made from the workflow file, and its decision is a replay.
+
 ## Try it
 
 You need [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). You do not need Docker, passwords or an LLM key. In a terminal:
