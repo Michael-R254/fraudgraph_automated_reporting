@@ -80,10 +80,10 @@ After step 6, a person can review a listed claim in [n8n](https://n8n.io/), whic
 
 1. Start n8n too: `docker compose up -d --wait`
 2. Open http://localhost:5678 and create an n8n login. It is stored on your computer only.
-3. Import the workflow file `n8n/workflows/review.json`.
-4. Add a "Header Auth" credential named `FraudAI review key`, with the name `X-Review-Key` and your `REVIEW_API_KEY` from `.env` as the value.
+3. Create a new workflow, then use its **⋯** menu, top right, to **Import from File…** and choose `n8n/workflows/review.json`.
+4. Give it the review key. Open the **Save the decision** box and, under Header Auth, click **Connect to Header Auth**. Set the name to `X-Review-Key`, and the value to the text after `REVIEW_API_KEY=` in your `.env`, without the `=`. Watch that your browser does not autofill the value with a saved password, then click **Save**. The credential's own name does not matter.
 5. Start the API in its own terminal: `uv run python -m fraudai.api.main` (Ctrl+C stops it).
-6. Open the workflow's form, enter your initials, the run number from step 6 and a listed claim, then choose a decision. Decisions are permanent, and the auditor report from step 7 shows them.
+6. Click **Execute workflow**. The form opens in a new tab. Enter your initials, the run number from step 6 and a claim the run listed, such as `46_network/2692_11`, then choose a decision. Decisions are permanent, and the auditor report from step 7 shows them.
 
 ## Read more
 
