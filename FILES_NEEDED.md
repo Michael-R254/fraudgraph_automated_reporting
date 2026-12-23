@@ -26,7 +26,4 @@ The Kaggle healthcare files are no longer needed by the current version. Only th
   - Why: to compare tailored reports with a generic summary.
   - Where from: people you know.
   - Save to: nothing to save. Do not record names in the repository.
-- [ ] **Dissertation report code or templates** (optional, stage 6)
-  - Why: could save time, if it is yours to publish.
-  - Where from: your own files.
-  - Save to: agree a place before copying anything in.
+- **Dissertation report code or templates** (optional, stage 6). **Not used:** stage 6 was built without them, and they are no longer needed.
