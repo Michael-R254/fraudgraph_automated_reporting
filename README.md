@@ -55,6 +55,30 @@ A small LLM on your own computer can add a short summary. Code chooses what it m
 
 **Human review:** a form in n8n shows a person the reports and records their decision through a small API. n8n holds no fraud logic. Decisions are kept in their own table and appear in the auditor report. The [roadmap](ROADMAP.md) shows progress.
 
+## How an insurer could use it
+
+This project runs on simulated data. The diagram shows how the same steps could fit into an insurer's claims process. Solid arrows are what the project does now. Dashed arrows are what an insurer would add.
+
+```mermaid
+flowchart TD
+    A["New claims, with the policyholders,<br/>garages, brokers and other people on them"] --> B["Load and check<br/>refuse any answer column, replace names with codes"]
+    B --> C[("Graph of claims and the<br/>parties they share (Neo4j)")]
+    C --> D["Four signals and a ranking model<br/>code works out every number"]
+    D --> E["Review list:<br/>the top 10% of new claims"]
+    E --> F[("Locked evidence pack,<br/>with a fingerprint (Postgres)")]
+    F --> G["Reports for an investigator, a claims handler and an auditor<br/>with an optional summary, checked against the evidence"]
+    G --> H{"A person reviews the claim<br/>in the n8n form"}
+    H -->|confirm| I["Passed to an investigator"]
+    H -->|request more information| J["Waits for the missing details"]
+    H -->|dismiss| K["Carries on through the<br/>normal claims process"]
+    H --> M[("Every decision kept permanently<br/>and shown in the auditor report")]
+    J -.->|details arrive| H
+    I -.->|the investigation confirms a case| L["Confirmed cases"]
+    L -.->|used by signal S1 and<br/>the next model training| D
+```
+
+The system only decides the order in which claims are looked at. It never turns a claim down: a person makes every decision, and every flag shows its evidence and an innocent explanation. Before real use, an insurer would need its own data, a fresh test of the method on it, a login for the review form and a privacy assessment ([a practice one is here](docs/dpia-mock.md)).
+
 ## Why it starts with a negative result
 
 The first version used public healthcare claims. A rule agreed in advance said to build a graph only if connections between providers helped find labelled ones. They did not, so it was not built. The [results](docs/model-document.md) are kept, and the code is under the Git tag `healthcare-study`.
