@@ -200,7 +200,6 @@ All 453 tests passed on 24 December 2026: 407 unit tests and 46 integration test
 - **No human check.** RQ2's hand check of 100 sentences and RQ3's reader test are still open.
 - **The log is an ordinary file.** Unlike decisions, it can be edited or deleted.
 - **Possible unfair stand-ins.** Number of contracts carries the most weight in the model and may stand in for being a newer or younger customer.
-- **Older examples.** `docs/examples/`, the pictures and the demo video show the layout before this audit.
 - **Task 8.3's 97.0% is unchanged.** It was measured with the old checker. The new one would block 4 of those 101 sentences: one of the three marked "partly" and three that were true but badly worded. It would also send back the other two "partly" sentences for leaving out a flag.
 
 ## Recommended next steps

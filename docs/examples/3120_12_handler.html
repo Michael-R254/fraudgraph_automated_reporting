@@ -69,7 +69,7 @@
     main { padding: 1.5rem 1.1rem; border: 0; }
     .strip { grid-template-columns: repeat(2, 1fr); }
   }
-  @media print { @page { margin: .8cm; } body { font-size: 9pt; line-height: 1.2; } h1 { font-size: 15pt; } .kind { font-size: 10pt; margin: 0 0 .2rem; } h2 { font-size: 11pt; margin: .5rem 0 .15rem; padding-bottom: .1rem; } p { margin: .1rem 0; } th, td { padding: .12rem .4rem .12rem 0; } td.id { padding-top: .12rem; } .strip { margin-top: .35rem; gap: .3rem; } .strip li { padding: .2rem .4rem; } .strip .name { font-size: 8pt; } .notice { margin-top: .35rem; padding: 0 0 0 .6rem; } .notice p { margin: 0; } .next { padding: .25rem .6rem; font-size: 11pt; } ol { margin: .1rem 0; } }
+  @media print { @page { size: A4; margin: .8cm; } body { font-size: 9pt; line-height: 1.15; } h1 { font-size: 15pt; } .kind { font-size: 10pt; margin: 0 0 .2rem; } h2 { font-size: 11pt; margin: .35rem 0 .1rem; padding-bottom: .1rem; } p { margin: .1rem 0; } th, td { padding: .08rem .4rem .08rem 0; } td.id { padding-top: .12rem; } .strip { margin-top: .35rem; gap: .3rem; } .strip li { padding: .2rem .4rem; } .strip .name { font-size: 8pt; } .notice { margin-top: .35rem; padding: 0 0 0 .6rem; } .notice p { margin: 0; } .next { padding: .25rem .6rem; font-size: 11pt; } ol { margin: .1rem 0; } }
   @media print {
     body { background: none; padding: 0; }
     main { border: 0; padding: 0; max-width: none; }
@@ -117,6 +117,7 @@
   <p>The share of connected, checked claims that are confirmed is 64.7%, against 4.2% for a typical checked claim, and this raised the score. <span class="id">[R1]</span></p>
   <p>A possible innocent explanation is that a busy garage or broker is linked to many claims, so some links to confirmed cases are expected. <span class="id">[S1]</span></p>
   <p class="made"><em>Written by an LLM, granite4.2:8b (f586c02fdecd), from the evidence below. Every sentence passed automatic checks, but they cannot judge meaning. Rely on the evidence.</em></p>
+  
   </section>
 
 <section>
@@ -173,6 +174,7 @@
   
 
 </section>
+<p><strong>How far to trust this:</strong> the score only puts claims in order. It is not the chance that anything is wrong <span class="id">[K2]</span>. In tests on the simulated data, most claims on a review list were not confirmed cases.</p>
 <p>Evidence pack 46_network/3120_12, version 1.</p>
 
 </main>

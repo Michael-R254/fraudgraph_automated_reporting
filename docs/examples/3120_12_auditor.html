@@ -127,6 +127,14 @@
 <section>
   <h2>How the summary was made</h2>
   <p>Model: granite4.2:8b (f586c02fdecd). Prompt version: 76ee53fa. Attempts: 1, of which 0 did not pass the checks.</p>
+  <div class="wide"><table>
+    <thead><tr><th>Attempt</th><th>Sentences</th><th>Supported</th><th>Rules broken</th></tr></thead>
+    <tbody>
+    <tr><td>1</td><td>5</td><td>5</td><td>none</td></tr>
+    
+    </tbody>
+  </table></div>
+  <p>Every sentence, blocked or not, is in <code>output/verification/log.jsonl</code> on the computer that made this report.</p>
   
 </section>
 
@@ -152,6 +160,7 @@
   <p>The share of connected, checked claims that are confirmed is 64.7%, against 4.2% for a typical checked claim, and this raised the score. <span class="id">[R1]</span></p>
   <p>A possible innocent explanation is that a busy garage or broker is linked to many claims, so some links to confirmed cases are expected. <span class="id">[S1]</span></p>
   <p class="made"><em>Written by an LLM, granite4.2:8b (f586c02fdecd), from the evidence below. Every sentence passed automatic checks, but they cannot judge meaning. Rely on the evidence.</em></p>
+  
   </section>
 
 <section>
@@ -233,7 +242,32 @@
 </section>
 
 <section>
+  <h2>How the findings fit together</h2>
+  
+  <ul>
+  <li>All 11 confirmed claims are linked through Garage 144. Treat them as one connection, not as separate signs. <span class="id">[S1]</span></li>
+  <li>Links to confirmed cases does not rest on a single case. With one fewer confirmed claim, it would still be flagged. <span class="id">[S1]</span></li>
+  <li>This claim has 17 connected claims, and 26 is usual, so the counts do not support a busy garage or broker as the reason. <span class="id">[S1, S2]</span></li>
+  <li>S1 and R1 measure the same thing. Count them once. <span class="id">[S1, R1]</span></li>
+  
+  </ul>
+
+</section>
+
+<section>
+  <h2>What points the other way</h2>
+  
+  <ul>
+  <li>Nothing found: High claim for the car. <span class="id">[S4]</span></li>
+  <li>Car age in years: 4.3, against 7.7 for a typical checked claim. This lowered the score. <span class="id">[R4]</span></li>
+  
+  </ul>
+
+</section>
+
+<section>
   <h2>Connections</h2>
+  
   
   <p>These are the claims behind the signals, not every connected claim. A connection does not mean that anyone did anything wrong.</p>
   <div class="wide"><table>
@@ -257,7 +291,19 @@
 </section>
 
 <section>
+  <h2>How far to trust this</h2>
+  
+  <ul>
+    <li>The score only puts claims in order. It is not the chance that anything is wrong. <span class="id">[K2]</span></li>
+    <li>In tests on the simulated data, most claims on a review list were not confirmed cases (source: docs/model-document.md, not this pack).</li>
+    <li>The reasons are patterns in earlier claims. They do not show what caused this one.</li>
+  </ul>
+
+</section>
+
+<section>
   <h2>Claim facts and ranking</h2>
+  <p>The simulated data gives no currency for amounts.</p>
   
   <div class="wide"><table>
     <thead><tr><th>ID</th><th>Fact</th><th>Value</th></tr></thead>
@@ -305,7 +351,7 @@
 
 <section>
   <h2>The exact locked text</h2>
-  <p>Every fact above comes from this text. The pack fingerprint is made from it, the pack name and the version.</p>
+  <p>Every fact about the claim comes from this text. The run, its settings and any decision are separate records. The pack fingerprint is made from it, the pack name and the version.</p>
   <pre>{&#34;claim&#34;: [{&#34;id&#34;: &#34;C1&#34;, &#34;name&#34;: &#34;Claim&#34;, &#34;value&#34;: &#34;3120_12&#34;}, {&#34;id&#34;: &#34;C2&#34;, &#34;name&#34;: &#34;Claim amount&#34;, &#34;value&#34;: 679.896311}, {&#34;id&#34;: &#34;C3&#34;, &#34;name&#34;: &#34;Car value&#34;, &#34;value&#34;: 59545.604918}, {&#34;id&#34;: &#34;C4&#34;, &#34;name&#34;: &#34;Car age in years&#34;, &#34;value&#34;: 4.255997}, {&#34;id&#34;: &#34;C5&#34;, &#34;name&#34;: &#34;Type of cover&#34;, &#34;value&#34;: &#34;TPL&#34;}, {&#34;id&#34;: &#34;C6&#34;, &#34;name&#34;: &#34;Contracts the policyholder has&#34;, &#34;value&#34;: 2}, {&#34;id&#34;: &#34;C7&#34;, &#34;name&#34;: &#34;Other people named&#34;, &#34;value&#34;: 1}, {&#34;id&#34;: &#34;C8&#34;, &#34;name&#34;: &#34;Garage&#34;, &#34;value&#34;: &#34;Garage 144&#34;}, {&#34;id&#34;: &#34;C9&#34;, &#34;name&#34;: &#34;Broker&#34;, &#34;value&#34;: null}], &#34;gaps&#34;: [], &#34;notes&#34;: [{&#34;id&#34;: &#34;N1&#34;, &#34;text&#34;: &#34;All data is simulated.&#34;}, {&#34;id&#34;: &#34;N2&#34;, &#34;text&#34;: &#34;This claim was picked for a person to review. A person decides what happens next.&#34;}, {&#34;id&#34;: &#34;N3&#34;, &#34;text&#34;: &#34;The reasons show how the model worked out the score. They are not suspicious in themselves.&#34;}], &#34;ranking&#34;: [{&#34;id&#34;: &#34;K1&#34;, &#34;name&#34;: &#34;Place on the list&#34;, &#34;value&#34;: 3}, {&#34;id&#34;: &#34;K2&#34;, &#34;name&#34;: &#34;Score from 0 to 1, used only to put claims in order&#34;, &#34;value&#34;: 0.726538}, {&#34;id&#34;: &#34;K3&#34;, &#34;name&#34;: &#34;New claims ranked&#34;, &#34;value&#34;: 1465}, {&#34;id&#34;: &#34;K4&#34;, &#34;name&#34;: &#34;Claims sent for review&#34;, &#34;value&#34;: 147}], &#34;reasons&#34;: [{&#34;effect&#34;: &#34;raised the score&#34;, &#34;id&#34;: &#34;R1&#34;, &#34;name&#34;: &#34;Share of connected, checked claims that are confirmed&#34;, &#34;push&#34;: 6.380848, &#34;typical_checked_claim&#34;: &#34;4.2%&#34;, &#34;value&#34;: &#34;64.7%&#34;}, {&#34;effect&#34;: &#34;raised the score&#34;, &#34;id&#34;: &#34;R2&#34;, &#34;name&#34;: &#34;Car value&#34;, &#34;push&#34;: 1.60603, &#34;typical_checked_claim&#34;: &#34;13,789.00&#34;, &#34;value&#34;: &#34;59,545.60&#34;}, {&#34;effect&#34;: &#34;raised the score&#34;, &#34;id&#34;: &#34;R3&#34;, &#34;name&#34;: &#34;Has a broker&#34;, &#34;push&#34;: 0.507881, &#34;typical_checked_claim&#34;: &#34;50% of checked claims do&#34;, &#34;value&#34;: &#34;no&#34;}, {&#34;effect&#34;: &#34;lowered the score&#34;, &#34;id&#34;: &#34;R4&#34;, &#34;name&#34;: &#34;Car age in years&#34;, &#34;push&#34;: -1.282363, &#34;typical_checked_claim&#34;: &#34;7.7&#34;, &#34;value&#34;: &#34;4.3&#34;}], &#34;signals&#34;: [{&#34;evidence&#34;: {&#34;checked&#34;: 17, &#34;confirmed&#34;: [{&#34;claim&#34;: &#34;1088_11&#34;, &#34;through&#34;: [{&#34;id&#34;: &#34;Garage 144&#34;, &#34;kind&#34;: &#34;Garage&#34;}]}, {&#34;claim&#34;: &#34;1449_14&#34;, &#34;through&#34;: [{&#34;id&#34;: &#34;Garage 144&#34;, &#34;kind&#34;: &#34;Garage&#34;}]}, {&#34;claim&#34;: &#34;2094_31&#34;, &#34;through&#34;: [{&#34;id&#34;: &#34;Garage 144&#34;, &#34;kind&#34;: &#34;Garage&#34;}]}, {&#34;claim&#34;: &#34;2693_12&#34;, &#34;through&#34;: [{&#34;id&#34;: &#34;Garage 144&#34;, &#34;kind&#34;: &#34;Garage&#34;}]}, {&#34;claim&#34;: &#34;4797_11&#34;, &#34;through&#34;: [{&#34;id&#34;: &#34;Garage 144&#34;, &#34;kind&#34;: &#34;Garage&#34;}]}, {&#34;claim&#34;: &#34;5049_13&#34;, &#34;through&#34;: [{&#34;id&#34;: &#34;Garage 144&#34;, &#34;kind&#34;: &#34;Garage&#34;}]}, {&#34;claim&#34;: &#34;5601_11&#34;, &#34;through&#34;: [{&#34;id&#34;: &#34;Garage 144&#34;, &#34;kind&#34;: &#34;Garage&#34;}]}, {&#34;claim&#34;: &#34;714_11&#34;, &#34;through&#34;: [{&#34;id&#34;: &#34;Garage 144&#34;, &#34;kind&#34;: &#34;Garage&#34;}]}, {&#34;claim&#34;: &#34;7919_12&#34;, &#34;through&#34;: [{&#34;id&#34;: &#34;Garage 144&#34;, &#34;kind&#34;: &#34;Garage&#34;}]}, {&#34;claim&#34;: &#34;957_13&#34;, &#34;through&#34;: [{&#34;id&#34;: &#34;Garage 144&#34;, &#34;kind&#34;: &#34;Garage&#34;}]}, {&#34;claim&#34;: &#34;9589_11&#34;, &#34;through&#34;: [{&#34;id&#34;: &#34;Garage 144&#34;, &#34;kind&#34;: &#34;Garage&#34;}]}], &#34;usual_rate&#34;: 0.049035}, &#34;id&#34;: &#34;S1&#34;, &#34;innocent_explanation&#34;: &#34;A busy garage or broker is linked to many claims, so some links to confirmed cases are expected.&#34;, &#34;name&#34;: &#34;Links to confirmed cases&#34;, &#34;reason&#34;: &#34;11 of 17 checked claims connected to this one (65%) are confirmed in the simulated data. The usual rate is 5%. This is at or above the cut-off of 3 times the usual rate.&#34;, &#34;score&#34;: 0.647059, &#34;status&#34;: &#34;flagged&#34;}, {&#34;evidence&#34;: {&#34;through_broker&#34;: 0, &#34;through_garage&#34;: 17, &#34;through_people&#34;: [], &#34;total&#34;: 17, &#34;usual_through_people&#34;: 0.858345, &#34;usual_total&#34;: 26.0}, &#34;id&#34;: &#34;S2&#34;, &#34;innocent_explanation&#34;: &#34;Family, friends or a regular driver can appear on several claims. A quiet garage or a simple accident leaves a claim with few connections.&#34;, &#34;name&#34;: &#34;Unusual connections&#34;, &#34;reason&#34;: &#34;Connected to 17 other claims. The usual number for claims without a broker is 26. This is at or beyond the cut-off of 1.5 times fewer. It shares people with 0 other claims. The average for claims naming as many people is 0.9. This is below the cut-off of 3 times the average.&#34;, &#34;score&#34;: 0.653846, &#34;status&#34;: &#34;flagged&#34;}, {&#34;evidence&#34;: {&#34;earlier&#34;: [{&#34;claim&#34;: &#34;3120_11&#34;, &#34;years_before&#34;: 0.653333}]}, &#34;id&#34;: &#34;S3&#34;, &#34;innocent_explanation&#34;: &#34;Bad luck, or a driver who covers many miles, can lead to repeat claims.&#34;, &#34;name&#34;: &#34;Repeat claims&#34;, &#34;reason&#34;: &#34;There was 1 earlier claim on the same policy in the year before this one.&#34;, &#34;score&#34;: 1.0, &#34;status&#34;: &#34;flagged&#34;}, {&#34;evidence&#34;: {&#34;amount&#34;: 679.896311, &#34;car_value&#34;: 59545.604918, &#34;share&#34;: 0.011418}, &#34;id&#34;: &#34;S4&#34;, &#34;innocent_explanation&#34;: &#34;An older car can be worth little but still cost a lot to repair. On a third-party (TPL) policy, the claim may be for damage to others, so the value of this car says less.&#34;, &#34;name&#34;: &#34;High claim for the car&#34;, &#34;reason&#34;: &#34;The claim is for 679.90 and the car is worth 59,545.60, so the claim is 1.1% of the car&#39;s value. This is below the cut-off of 50%.&#34;, &#34;score&#34;: 0.011418, &#34;status&#34;: &#34;nothing found&#34;}], &#34;source&#34;: {&#34;data_fingerprint&#34;: &#34;5b0ca2f05f41&#34;, &#34;dataset&#34;: &#34;46_network&#34;}}</pre>
 </section>
 

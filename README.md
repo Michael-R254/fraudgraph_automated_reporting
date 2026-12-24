@@ -8,7 +8,7 @@ Ranks motor insurance claims for fraud review, shows the connections behind each
 
 https://github.com/user-attachments/assets/625ef1c2-9d59-4e5d-be16-7be4c5978ca1
 
-This 88-second video follows one claim through the Neo4j graph, the reports written by code and the n8n review form, then gives the results. It has captions, and the voice is AI-generated. The n8n scene is a drawing made from the workflow file, and its decision is a replay. If it does not play here, [download it](docs/video/fraudai-demo.mp4?raw=true).
+This 98-second video follows one claim through the Neo4j graph, the reports written by code and the n8n review form, then gives the results. It also shows what happens when the language model fails: code writes the summary instead. It has captions, and the voice is AI-generated. The n8n scene is a drawing made from the workflow file, and its decision is a replay. If it does not play here, [download it](docs/video/fraudai-demo.mp4?raw=true).
 
 ## Try it
 
