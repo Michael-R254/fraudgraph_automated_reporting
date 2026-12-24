@@ -6,7 +6,7 @@ Ranks motor insurance claims for fraud review, shows the connections behind each
 
 ## Watch the demo
 
-https://github.com/user-attachments/assets/bc8f74ac-6152-4d7c-b142-fe2c80e903f8
+https://github.com/user-attachments/assets/4d831b5b-8e9b-4472-afaf-83ef37afcb47
 
 
 This 88-second video follows one claim through the Neo4j graph, the reports written by code and the n8n review form, then gives the results. It has captions, and the voice is AI-generated. The n8n scene is a drawing made from the workflow file, and its decision is a replay. If it does not play here, [download it](docs/video/fraudai-demo.mp4?raw=true).
