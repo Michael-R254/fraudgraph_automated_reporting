@@ -9,15 +9,18 @@ Run the agreed test, on the top 20 claims of each run (Ollama and Postgres must 
 import hashlib
 import http.client
 import json
+import re
 import sys
 import urllib.request
 from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import NamedTuple
 
 from fraudai.audit.store import read_pack
 from fraudai.db import connect_postgres
 from fraudai.evidence.pack import LockedPack
-from fraudai.reports.check import MOST_SENTENCES, check, sentences
+from fraudai.reports.check import MOST_SENTENCES, check, omissions, sentences, verify
 from fraudai.settings import ROOT
 from fraudai.signals import FLAGGED
 
@@ -30,6 +33,8 @@ SECONDS = 120  # for one attempt, including loading the model the first time
 
 WRITTEN, UNREACHABLE = "written", "The LLM could not be used"
 FAILED, OFF = "The wording did not pass its checks", "The LLM was switched off"
+UNSAFE = "A value in the claim data is not safe to give to the LLM"
+LOG = ROOT / "output" / "verification" / "log.jsonl"
 
 PROMPT = """You write one sentence about each piece of evidence in a motor insurance claim.
 A person decides what happens to the claim. You never judge it.
@@ -63,6 +68,7 @@ class Summary(NamedTuple):
     model: str = ""
     prompt: str = ""
     problems: tuple[list[str], ...] = ()  # for each failed attempt, the rules it broke
+    trail: tuple[list[dict], ...] = ()  # every attempt, sentence by sentence, for the log only
 
 
 NO_SUMMARY = Summary(OFF)
@@ -116,6 +122,31 @@ def plan(pack: dict) -> dict[str, tuple[str, str]]:
     return chosen
 
 
+def template_lines(pack: dict) -> list[str]:
+    """The same summary, worded by code. Shown if the LLM fails, and the baseline it must beat."""
+    lines = []
+    for slot, (evidence_id, text) in plan(pack).items():
+        if slot == "innocent":
+            said = text.removeprefix("Possible innocent explanation: ").removesuffix(".")
+            sentence = f"A possible innocent explanation is that {said[0].lower()}{said[1:]}"
+        elif slot.startswith("S"):
+            name, _, reason = text.partition(". Result: flagged. ")
+            parts = [p.removesuffix(".") for p in sentences(reason)]
+            parts = [p if p[:1].isdigit() else p[0].lower() + p[1:] for p in parts]
+            sentence = f"{name} is flagged, because {' and '.join(parts)}"
+        else:
+            sentence = text
+        lines.append(f"{sentence}. [{evidence_id}]")
+    return lines
+
+
+def safe_values(pack: dict) -> bool:
+    """False if a value could hold an instruction to the LLM. Every real value is one short word
+    or number, so anything longer is refused, whatever it says."""
+    values = [str(r["value"]) for r in pack["reasons"]]
+    return all(re.fullmatch(r"[\w.,/%-]{1,30}", value) for value in values)
+
+
 def _request(path: str, body: dict | None = None) -> dict:
     data = None if body is None else json.dumps(body).encode()
     request = urllib.request.Request(
@@ -156,20 +187,23 @@ def to_lines(reply: str, chosen: dict[str, tuple[str, str]]) -> list[str]:
         raise ValueError("the reply does not cover exactly the chosen items")
     lines = []
     for slot, (evidence_id, _) in chosen.items():
-        sentence = str(written[slot]).translate(PLAIN).strip()
+        # One line each, or a line break would move every later sentence to the wrong item.
+        sentence = " ".join(str(written[slot]).translate(PLAIN).split())
         lines.append(f"{sentence.removesuffix('.')}. [{evidence_id}]")
     return lines
 
 
 def summarise(pack: dict) -> Summary:
     """A checked summary, or the reason there is none. It never stops a report being made."""
+    if not safe_values(pack):
+        return Summary(UNSAFE)
     chosen = plan(pack)
     listed = "\n".join(f"{slot} | {text}" for slot, (_, text) in chosen.items())
     messages = [
         {"role": "system", "content": PROMPT},
         {"role": "user", "content": f"The items:\n{listed}"},
     ]
-    failed, model, prompt = [], MODEL, prompt_version()
+    failed, trail, model, prompt = [], [], MODEL, prompt_version()
     try:
         model = model_version()
         for attempt in range(1, ATTEMPTS + 1):
@@ -178,10 +212,14 @@ def summarise(pack: dict) -> Summary:
                 lines = to_lines(reply, chosen)
             except ValueError:
                 rules, feedback = ["format"], "Write one sentence for every item, and no others."
+                trail.append([])  # no sentence could be read from the reply
             else:
-                problems = check("\n".join(lines), pack)
+                text = "\n".join(lines)
+                problems = check(text, pack) + omissions(text, pack)
+                trail.append(verify(text, pack))
                 if not problems:
-                    return Summary(WRITTEN, tuple(lines), attempt, model, prompt, tuple(failed))
+                    done = (attempt, model, prompt, tuple(failed), tuple(trail))
+                    return Summary(WRITTEN, tuple(lines), *done)
                 rules = [p.rule for p in problems]
                 slots = list(chosen)
                 feedback = "\n".join(f"{slots[p.line - 1]}: {p.detail}." for p in problems)
@@ -195,8 +233,31 @@ def summarise(pack: dict) -> Summary:
                 },
             ]
     except (OSError, http.client.HTTPException, LookupError, ValueError):
-        return Summary(UNREACHABLE, (), len(failed), model, prompt, tuple(failed))
-    return Summary(FAILED, (), ATTEMPTS, model, prompt, tuple(failed))
+        return Summary(UNREACHABLE, (), len(failed), model, prompt, tuple(failed), tuple(trail))
+    return Summary(FAILED, (), ATTEMPTS, model, prompt, tuple(failed), tuple(trail))
+
+
+def log_verification(locked: LockedPack, run_id: int, summary: Summary, path: Path) -> bool:
+    """Add one line saying what was checked and the result, including wording that was blocked.
+    False if it could not be saved, because a report must still be made."""
+    line = {
+        "checked_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "run": run_id,
+        "pack": locked.pack_id,
+        "version": locked.version,
+        "fingerprint": locked.fingerprint,
+        "status": summary.status,
+        "model": summary.model,
+        "prompt": summary.prompt,
+        "attempts": summary.trail,
+    }
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as log:
+            log.write(json.dumps(line, ensure_ascii=False) + "\n")
+    except OSError:
+        return False
+    return True
 
 
 def top_packs(run_id: int, first: int, last: int) -> list[LockedPack]:

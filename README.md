@@ -122,6 +122,7 @@ After step 6, a person can review a listed claim in [n8n](https://n8n.io/), whic
 - [SPEC.md](SPEC.md): what is being built and why
 - [ROADMAP.md](ROADMAP.md): the nine stages and progress so far
 - [docs/decision-log.md](docs/decision-log.md): choices made and the reasons
+- [docs/report-quality-audit.md](docs/report-quality-audit.md): how the reports were tested, what was wrong and what still is
 
 ## How this was built
 

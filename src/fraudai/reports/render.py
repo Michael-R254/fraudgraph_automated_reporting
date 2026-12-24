@@ -12,6 +12,7 @@ Add --no-llm to leave out the summary.
 import re
 import sys
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
 
 import psycopg
@@ -22,8 +23,18 @@ from fraudai.audit.decisions import history
 from fraudai.audit.store import read_pack
 from fraudai.db import connect_postgres
 from fraudai.evidence.pack import LockedPack
-from fraudai.reports.check import shown
-from fraudai.reports.llm import NO_SUMMARY, Summary, summarise
+from fraudai.reports import llm
+from fraudai.reports.check import check, check_page, omissions, shown
+from fraudai.reports.findings import pointing_away, s2_triggers, together
+from fraudai.reports.llm import (
+    FAILED,
+    NO_SUMMARY,
+    OFF,
+    Summary,
+    log_verification,
+    summarise,
+    template_lines,
+)
 from fraudai.settings import ROOT
 from fraudai.signals import COULD_NOT_CHECK, FLAGGED
 
@@ -100,10 +111,10 @@ def suggested_checks(pack: dict, signals: dict[str, dict]) -> list[dict]:
             "S1",
         )
     if flagged("S2"):
-        evidence = signals["S2"]["evidence"]
-        if evidence["through_people"]:
+        shares_people, few_connections = s2_triggers(signals["S2"])
+        if shares_people:
             add("Ask how the people named on this claim know each other.", "S2")
-        if evidence["total"] < evidence["usual_total"]:
+        if few_connections:
             add("Check that everyone involved is named on the claim form.", "S2")
     if flagged("S3"):
         earlier = ", ".join(e["claim"] for e in signals["S3"]["evidence"]["earlier"])
@@ -139,6 +150,11 @@ def next_actions(pack: dict, main_facts: list[dict], raised: list[dict]) -> list
     return actions
 
 
+def passes(lines: Sequence[str], pack: dict) -> bool:
+    text = "\n".join(lines)
+    return not check(text, pack) and not omissions(text, pack)
+
+
 def report(
     kind: str,
     locked: LockedPack,
@@ -158,22 +174,37 @@ def report(
     signals = {signal["id"]: signal for signal in pack["signals"]}
     main_facts = [fact for fact in pack["claim"] if fact["name"] in MAIN_FACTS]
     raised = [reason for reason in pack["reasons"] if reason["push"] > 0]
-    return PAGES.get_template(f"{kind}.html").render(
+    # Checked again here, so no caller can show a summary that did not pass.
+    if summary.lines and not passes(summary.lines, pack):
+        summary = summary._replace(status=FAILED, lines=())
+    # If the LLM was asked and failed, code words the same items (decision 60). It is checked too.
+    by_code = []
+    if not summary.lines and summary.status != OFF:
+        worded = template_lines(pack)
+        by_code = worded if passes(worded, pack) else []
+    page = PAGES.get_template(f"{kind}.html").render(
         kind=kind,
         locked=locked,
         pack=pack,
         run=run,
         summary=summary,
+        by_code=by_code,
         decisions=decisions,
         claim=pack["claim"][0]["value"],
         ranking={fact["id"]: fact["value"] for fact in pack["ranking"]},
         flagged=any(signal["status"] == FLAGGED for signal in pack["signals"]),
         connections=connections(signals),
+        unlinked=[s for s in pack["signals"][:3] if s["status"] == COULD_NOT_CHECK],
+        together=together(pack),
+        pointing_away=pointing_away(pack),
         checks=suggested_checks(pack, signals),
         main_facts=main_facts,
         raised=raised,
         actions=next_actions(pack, main_facts, raised),
     )
+    if wrong := check_page(page, pack):
+        raise ValueError(f"the page does not match its pack: {'; '.join(wrong)}")
+    return page
 
 
 def read_run(connection: psycopg.Connection, run_id: int) -> dict:
@@ -221,6 +252,8 @@ def main() -> None:
         decisions = history(connection, int(sys.argv[1]), sys.argv[2])
     # One summary for all three, so the readers are told the same thing.
     summary = NO_SUMMARY if sys.argv[3:] else summarise(locked.read())
+    if summary.trail and not log_verification(locked, run["run_id"], summary, llm.LOG):
+        print("The verification log could not be saved.")
     print(f"Summary: {summary.status}. The data is simulated. Reports saved to:")
     for kind in KINDS:
         saved = save(locked, kind=kind, run=run, summary=summary, decisions=decisions)

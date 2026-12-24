@@ -30,7 +30,15 @@
 <section>
   <h2>How the summary was made</h2>
   {% if summary.prompt %}<p>Model: {{ summary.model }}. Prompt version: {{ summary.prompt }}. Attempts: {{ summary.attempts }}, of which {{ summary.problems|length }} did not pass the checks.</p>
-  {% else %}<p>No LLM was asked for one.</p>
+  {% if summary.trail %}<div class="wide"><table>
+    <thead><tr><th>Attempt</th><th>Sentences</th><th>Supported</th><th>Rules broken</th></tr></thead>
+    <tbody>
+    {% for rows in summary.trail %}<tr><td>{{ loop.index }}</td><td>{{ rows|length if rows else "none could be read" }}</td><td>{{ rows|selectattr("verdict", "equalto", "supported")|list|length }}</td><td>{{ summary.problems[loop.index0]|unique|join(", ") if loop.index0 < summary.problems|length else "none" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p>Every sentence, blocked or not, is in <code>output/verification/log.jsonl</code> on the computer that made this report.</p>{% endif %}
+  {% else %}<p>No LLM was asked for one. {{ summary.status }}.</p>
   {% endif %}
 </section>
 
@@ -74,8 +82,18 @@
 </section>
 
 <section>
+  <h2>How the findings fit together</h2>
+  {% if together %}{{ parts.notes(together) }}{% elif flagged %}<p>No overlap or weakness was found among the flagged signals.</p>{% else %}{{ parts.no_signal() }}{% endif %}
+</section>
+
+<section>
+  <h2>What points the other way</h2>
+  {% if pointing_away %}{{ parts.notes(pointing_away) }}{% else %}<p>Nothing in the evidence pack points the other way.</p>{% endif %}
+</section>
+
+<section>
   <h2>Connections</h2>
-  {{ parts.connection_table(connections) }}
+  {{ parts.connection_table(connections, unlinked) }}
 </section>
 
 <section>
@@ -84,7 +102,13 @@
 </section>
 
 <section>
+  <h2>How far to trust this</h2>
+  {{ parts.limits() }}
+</section>
+
+<section>
   <h2>Claim facts and ranking</h2>
+  <p>The simulated data gives no currency for amounts.</p>
   {{ parts.facts(pack.claim + pack.ranking) }}
 </section>
 
@@ -101,7 +125,7 @@
 
 <section>
   <h2>The exact locked text</h2>
-  <p>Every fact above comes from this text. The pack fingerprint is made from it, the pack name and the version.</p>
+  <p>Every fact about the claim comes from this text. The run, its settings and any decision are separate records. The pack fingerprint is made from it, the pack name and the version.</p>
   <pre>{{ locked.content }}</pre>
 </section>
 {% endblock %}

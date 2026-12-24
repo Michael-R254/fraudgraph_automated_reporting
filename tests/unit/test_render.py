@@ -6,6 +6,7 @@ import pytest
 
 from fraudai.evidence.pack import INPUTS, NOTES, SIGNALS, lock
 from fraudai.reports.demo import sample_packs
+from fraudai.reports.llm import FAILED, WRITTEN, Summary
 from fraudai.reports.render import GENERIC, KINDS, report, save, shown
 from fraudai.settings import load_settings
 
@@ -151,6 +152,33 @@ def test_could_not_check_looks_different_from_nothing_found():
     assert "All four signals could be checked" not in html
     assert "Find the missing details" in section(html, "Suggested first checks")
     assert "All four signals could be checked" in page(facts())
+
+
+@pytest.mark.parametrize("kind", ["investigator", "auditor", GENERIC])
+def test_connections_never_say_none_when_they_could_not_be_checked(kind):
+    """It said "No connected claim is confirmed [S1]" even when S1 could not be checked."""
+    title = "Connections" if kind != GENERIC else "Connected claims"
+    unchecked = facts(S1={"status": "could not check", "score": None})
+    table = section(page(unchecked, kind), title)
+    assert "No connected claim is confirmed" not in table
+    assert "Could not check:</strong> Links to confirmed cases." in table
+    assert "No connected claim is confirmed" in section(page(facts(), kind), title)
+
+
+def test_a_summary_that_would_fail_its_checks_is_never_shown():
+    """Whoever made it. The page checks it again."""
+    bad = Summary(WRITTEN, ("The garage is well known for problems. [S1]",), 1, "m", "p")
+    for kind in KINDS:
+        html = report(kind, lock("x/A1", facts()), RUN, bad, [])
+        assert "well known" not in html
+        assert f"Written by code from the evidence below, not by an LLM. {FAILED}" in html
+
+
+def test_every_flagging_report_says_how_far_to_trust_the_score():
+    for kind in KINDS:
+        limits = page(facts(), kind).split("How far to trust this")[1]
+        assert "not the chance that anything is wrong" in limits
+        assert "were not confirmed cases" in limits
 
 
 def test_a_claim_linked_in_two_ways_is_one_row():
