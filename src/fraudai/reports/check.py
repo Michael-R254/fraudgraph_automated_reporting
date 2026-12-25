@@ -1,10 +1,12 @@
 """Checks wording from an LLM against the locked evidence, before anyone sees it (decision 43).
 
 It is strict on purpose. A correct sentence may be blocked, and then the report has no summary.
-It cannot judge meaning: a false sentence with a real ID and no wrong numbers can still pass.
+A sentence may only use words from the evidence it cites, plus the joining words in GLUE. So it
+cannot bring in a new idea, but it can still put the evidence's own words together wrongly.
 """
 
 import re
+from html import unescape
 from typing import NamedTuple
 
 MOST_SENTENCES = 5
@@ -30,6 +32,24 @@ BANNED = re.compile(
     r"|ages?|aged|old|older)\b",
     re.IGNORECASE,
 )
+# Joining words, and the words our own prompt asks for. They carry no fact by themselves.
+GLUE = """a an the this that these those it its is are was were be been has have had of on in at
+    to for from by with as and but while because so which against than when where there here
+    also among about compared typical checked claim claims score signal result evidence
+    possible innocent explanation simulated data"""
+
+# How bad each broken rule is. The first group a sentence falls into is its verdict.
+SUPPORTED, PARTLY = "supported", "partially supported"
+CONTRADICTED, UNSUPPORTED, UNVERIFIABLE = "contradicted", "unsupported", "unverifiable"
+VERDICTS = {
+    CONTRADICTED: {"number", "name", "result", "direction", "negation"},
+    UNSUPPORTED: {"banned", "new word", "fact name", "who is confirmed", "stated as fact"},
+    UNVERIFIABLE: {"no ID", "one ID", "unknown ID", "format", "one sentence", "characters"},
+    PARTLY: {"confirmed", "omission", "length"},
+}
+# A reader could act wrongly on any of these, so a summary with one can never be validated.
+CRITICAL = VERDICTS[CONTRADICTED] | {"banned", "new word", "who is confirmed"}
+
 RESULTS = {
     "flagged": re.compile(r"\bflag", re.IGNORECASE),
     "nothing found": re.compile(r"\bnothing\b.*\bfound\b", re.IGNORECASE),
@@ -135,6 +155,9 @@ def _facts(sentence: str, cited: str, source: Evidence):
         yield "number", f"{', '.join(wrong)} is not in {cited}"
     elif not _in_order(numbers, known_numbers):
         yield "number", f"{', '.join(numbers)} is not the order in {cited}"
+    # "4.2% of claims" is a different fact from "4.2%", so "of" must be in the evidence too.
+    elif shares := [n for n in re.findall(r"[\d.,]+%? of\b", sentence) if n not in source.text]:
+        yield "number", f"{', '.join(shares)} is not in {cited}"
     if re.search(r"(?<!\d)%", sentence):
         yield "number", "a % sign must touch its number"
 
@@ -174,6 +197,32 @@ def _wording(sentence: str, source: Evidence):
         yield "confirmed", 'must say "in the simulated data"'
 
 
+def _new_words(sentence: str, cited: str, source: Evidence):
+    """Words that are neither in the evidence nor joining words. Singular and plural are equal."""
+    allowed = {word.removesuffix("s") for word in _words(f"{source.text} {GLUE}")}
+    # IDs such as S1 and 957_13 are checked as names.
+    rest = re.sub(r"\b\w*\d\w*\b", " ", sentence)
+    for word in sorted(w for w in _words(rest) if w.removesuffix("s") not in allowed):
+        yield "new word", f'"{word}" is not in {cited}'
+
+
+def _meaning(sentence: str, source: Evidence):
+    """Two false meanings that can be made from the evidence's own words."""
+    rest = re.sub(re.escape(source.name), " ", sentence, flags=re.IGNORECASE)
+    if re.search(r"\b(is|are|was|were|been) confirmed\b", rest, re.IGNORECASE):
+        # Only counted or listed claims are confirmed. Never this claim, a garage or a person.
+        # Listed claims are swapped for a word first, so that party numbers can be removed.
+        plain = PARTY.sub(" ", CLAIM_ID.sub(" listed ", rest))
+        if not re.search(r"(\d|\blisted\b)[^.]*\b(is|are) confirmed\b", plain):
+            yield "who is confirmed", "must say how many claims, or which ones, are confirmed"
+    if source.fixed and source.name and sentence not in source.fixed:
+        # An innocent explanation is a possibility. Its words may not become a fact.
+        found = _words(source.text.replace(" ".join(source.fixed), " ") + f" {GLUE}")
+        only = _words(" ".join(source.fixed)) - found
+        if _words(sentence) & only and "possible" not in _words(sentence):
+            yield "stated as fact", 'must say "possible"'
+
+
 def _line(line: str, known: dict[str, Evidence]):
     if odd := re.search(r"[^\x20-\x7e]|[<>*#`|\\{}~^=;]|//", line):
         yield "characters", f"{odd[0]!a} is not allowed"
@@ -196,8 +245,11 @@ def _line(line: str, known: dict[str, Evidence]):
         yield "length", f"the sentence is longer than {MOST_CHARACTERS} characters"
     if re.search(r"[.!?](?=\s|[A-Za-z])", sentence[:-1]):
         yield "one sentence", "there is more than one sentence on the line"
-    yield from _facts(sentence, ids[0], known[ids[0]])
-    yield from _wording(sentence, known[ids[0]])
+    source = known[ids[0]]
+    found = [*_facts(sentence, ids[0], source), *_wording(sentence, source)]
+    # Last, because a changed fact also uses new words, and its own rule explains it better.
+    found = found or [*_new_words(sentence, ids[0], source)]
+    yield from found or _meaning(sentence, source)
 
 
 def check(text: str, pack: dict) -> list[Problem]:
@@ -211,4 +263,69 @@ def check(text: str, pack: dict) -> list[Problem]:
         found.append(Problem(0, "length", f"more than {MOST_SENTENCES} sentences"))
     for number, line in enumerate(lines, start=1):
         found += [Problem(number, rule, detail) for rule, detail in _line(line, known)]
+    return found
+
+
+def omissions(text: str, pack: dict) -> list[Problem]:
+    """Flagged signals that a summary leaves out, or mentions without saying they are flagged."""
+    lines = [line.strip(" ") for line in text.split("\n") if line.strip(" ")]
+    found = []
+    for signal in pack["signals"]:
+        if signal["status"] != "flagged":
+            continue
+        about = [n for n, line in enumerate(lines, 1) if line.endswith(f"[{signal['id']}]")]
+        if not any(RESULTS["flagged"].search(lines[n - 1]) for n in about):
+            detail = f"must say that {signal['name']} is flagged"
+            found.append(Problem(about[0] if about else 0, "omission", detail))
+    return found
+
+
+def verdict(rules: set[str]) -> str:
+    """One of five words for a sentence, from the rules it broke. The worst one wins."""
+    return next((name for name, group in VERDICTS.items() if rules & group), SUPPORTED)
+
+
+def verify(text: str, pack: dict) -> list[dict]:
+    """Every sentence with its evidence ID, its verdict and the reasons, for the audit trail."""
+    problems = check(text, pack) + omissions(text, pack)
+    lines = [line.strip(" ") for line in text.split("\n") if line.strip(" ")]
+    rows = []
+    for number, line in enumerate(lines, start=1):
+        mine = [p for p in problems if p.line == number]
+        cited = re.search(r"\[([^\[\]]*)\]$", line)
+        rows.append(
+            {
+                "sentence": line,
+                "evidence_id": cited[1] if cited else None,
+                "verdict": verdict({p.rule for p in mine}),
+                "critical": any(p.rule in CRITICAL for p in mine),
+                "problems": [f"{p.rule}: {p.detail}" for p in mine],
+            }
+        )
+    return rows
+
+
+def pack_figures(pack: dict) -> dict[str, str]:
+    """What every marked figure on a page must say, by the name in its data-fact mark."""
+    wanted = {f["id"]: shown(f["value"]) for f in pack["claim"] + pack["ranking"]}
+    for r in pack["reasons"]:
+        wanted[f"{r['id']}.effect"] = r["effect"].capitalize()
+        wanted[f"{r['id']}.value"] = r["value"]
+        wanted[f"{r['id']}.typical"] = r["typical_checked_claim"]
+    for s in pack["signals"]:
+        wanted[f"{s['id']}.status"] = s["status"].capitalize()
+        wanted[f"{s['id']}.reason"] = s["reason"]
+        wanted[f"{s['id']}.innocent"] = s["innocent_explanation"]
+    return wanted
+
+
+def check_page(html: str, pack: dict) -> list[str]:
+    """Every marked figure that differs from the pack, and every evidence ID it does not have."""
+    wanted, found = pack_figures(pack), []
+    for name, text in re.findall(r'data-fact="([^"]+)"[^>]*>([^<]*)<', html):
+        if name not in wanted or unescape(text) != str(wanted[name]):
+            found.append(f"{name} is shown as {unescape(text)!r}")
+    known = set(evidence(pack))
+    for ids in re.findall(r'class="id">\[?([^<\]]+)', html):
+        found += [f"{i} is not in the pack" for i in ids.split(", ") if i not in known]
     return found

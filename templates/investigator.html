@@ -16,8 +16,18 @@
 </section>
 
 <section>
+  <h2>How the findings fit together</h2>
+  {% if together %}{{ parts.notes(together) }}{% elif flagged %}<p>No overlap or weakness was found among the flagged signals.</p>{% else %}{{ parts.no_signal() }}{% endif %}
+</section>
+
+<section>
+  <h2>What points the other way</h2>
+  {% if pointing_away %}{{ parts.notes(pointing_away) }}{% else %}<p>Nothing in the evidence pack points the other way.</p>{% endif %}
+</section>
+
+<section>
   <h2>Connections</h2>
-  {{ parts.connection_table(connections) }}
+  {{ parts.connection_table(connections, unlinked) }}
 </section>
 
 <section>
@@ -31,7 +41,13 @@
 </section>
 
 <section>
+  <h2>How far to trust this</h2>
+  {{ parts.limits() }}
+</section>
+
+<section>
   <h2>Claim facts and source</h2>
+  <p>The simulated data gives no currency for amounts.</p>
   {{ parts.facts(pack.claim + pack.ranking) }}
   <p>Evidence pack {{ locked.pack_id }}, version {{ locked.version }}. Dataset {{ pack.source.dataset }}, data fingerprint {{ pack.source.data_fingerprint }}.</p>
   <p>Pack fingerprint: <span class="id" style="white-space: normal; overflow-wrap: anywhere">{{ locked.fingerprint }}</span></p>

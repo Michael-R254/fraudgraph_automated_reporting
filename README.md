@@ -9,7 +9,7 @@ Ranks motor insurance claims for fraud review, shows the connections behind each
 https://github.com/user-attachments/assets/4d831b5b-8e9b-4472-afaf-83ef37afcb47
 
 
-This 88-second video follows one claim through the Neo4j graph, the reports written by code and the n8n review form, then gives the results. It has captions, and the voice is AI-generated. The n8n scene is a drawing made from the workflow file, and its decision is a replay. If it does not play here, [download it](docs/video/fraudai-demo.mp4?raw=true).
+This 101-second video follows one claim through the Neo4j graph, the three reports and the n8n review form, then gives the results. An LLM writes the summary in a report, and if it cannot, a code-based set of rules writes it instead. Code fills in everything else. It has captions, and the voice is AI-generated. The n8n scene is a drawing made from the workflow file, and its decision is a replay. If it does not play here, [download it](docs/video/fraudai-demo.mp4?raw=true).
 
 ## Try it
 
@@ -123,6 +123,7 @@ After step 6, a person can review a listed claim in [n8n](https://n8n.io/), whic
 - [SPEC.md](SPEC.md): what is being built and why
 - [ROADMAP.md](ROADMAP.md): the nine stages and progress so far
 - [docs/decision-log.md](docs/decision-log.md): choices made and the reasons
+- [docs/report-quality-audit.md](docs/report-quality-audit.md): how the reports were tested, what was wrong and what still is
 
 ## How this was built
 

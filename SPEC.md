@@ -108,7 +108,7 @@ Each gives a score, its evidence and a plain reason. Settings live in YAML.
 | F5 | Create a locked evidence pack per flagged claim | Any change creates a new version |
 | F6 | Generate three report types from one pack | Every shared figure matches |
 | F7 | Reject unsupported wording | Uncited sentences, unknown IDs and changed numbers are blocked |
-| F8 | Still produce a report if the LLM fails | Evidence appears with a "summary unavailable" note |
+| F8 | Still produce a report if the LLM fails | Evidence appears with a summary worded by code, which says so, or a "summary unavailable" note if the LLM was switched off (decision 60) |
 | F9 | Route reports for human review in n8n | Confirm, dismiss and request-more-information all work |
 | F10 | Record every run and decision | A past flag can be reproduced |
 

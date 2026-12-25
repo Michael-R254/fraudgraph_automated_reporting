@@ -107,6 +107,7 @@
   <p>The share of connected, checked claims that are confirmed is 64.7%, against 4.2% for a typical checked claim, and this raised the score. <span class="id">[R1]</span></p>
   <p>A possible innocent explanation is that a busy garage or broker is linked to many claims, so some links to confirmed cases are expected. <span class="id">[S1]</span></p>
   <p class="made"><em>Written by an LLM, granite4.2:8b (f586c02fdecd), from the evidence below. Every sentence passed automatic checks, but they cannot judge meaning. Rely on the evidence.</em></p>
+  
   </section>
 
 <section>
@@ -164,7 +165,32 @@
 </section>
 
 <section>
+  <h2>How the findings fit together</h2>
+  
+  <ul>
+  <li>All 11 confirmed claims are linked through Garage 144. Treat them as one connection, not as separate signs. <span class="id">[S1]</span></li>
+  <li>Links to confirmed cases does not rest on a single case. With one fewer confirmed claim, it would still be flagged. <span class="id">[S1]</span></li>
+  <li>This claim has 17 connected claims, and 26 is usual, so the counts do not support a busy garage or broker as the reason. <span class="id">[S1, S2]</span></li>
+  <li>S1 and R1 measure the same thing. Count them once. <span class="id">[S1, R1]</span></li>
+  
+  </ul>
+
+</section>
+
+<section>
+  <h2>What points the other way</h2>
+  
+  <ul>
+  <li>Nothing found: High claim for the car. <span class="id">[S4]</span></li>
+  <li>Car age in years: 4.3, against 7.7 for a typical checked claim. This lowered the score. <span class="id">[R4]</span></li>
+  
+  </ul>
+
+</section>
+
+<section>
   <h2>Connections</h2>
+  
   
   <p>These are the claims behind the signals, not every connected claim. A connection does not mean that anyone did anything wrong.</p>
   <div class="wide"><table>
@@ -201,7 +227,19 @@
 </section>
 
 <section>
+  <h2>How far to trust this</h2>
+  
+  <ul>
+    <li>The score only puts claims in order. It is not the chance that anything is wrong. <span class="id">[K2]</span></li>
+    <li>In tests on the simulated data, most claims on a review list were not confirmed cases (source: docs/model-document.md, not this pack).</li>
+    <li>The reasons are patterns in earlier claims. They do not show what caused this one.</li>
+  </ul>
+
+</section>
+
+<section>
   <h2>Claim facts and source</h2>
+  <p>The simulated data gives no currency for amounts.</p>
   
   <div class="wide"><table>
     <thead><tr><th>ID</th><th>Fact</th><th>Value</th></tr></thead>

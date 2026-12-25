@@ -1,0 +1,20 @@
+# Pass marks for LLM summaries, used by fraudai.reports.evaluate (decision 59).
+# Fixed before the first evaluation was run. Never change one to make a result pass.
+# This is not in settings.yaml, because a change to those settings stops old runs being rebuilt.
+
+# Summaries a reader would see. Shares are from 0 to 1.
+claim_support_rate: {at_least: 1.0}
+unsupported_rate: {at_most: 0.0}
+contradiction_rate: {at_most: 0.0}
+numerical_accuracy: {at_least: 1.0}
+traceability_rate: {at_least: 1.0}
+required_coverage: {at_least: 1.0}
+uncertainty_wording: {at_least: 1.0}
+critical_errors: {at_most: 0}
+# The same claim, worded again from the same evidence, must state the same facts.
+consistency: {at_least: 0.95}
+# Below this, the checks block too many summaries to be useful. From decision 44: 20 of 40.
+summaries_written: {at_least: 0.5}
+# Planted errors that must be blocked, and correct sentences that must not be.
+planted_errors_blocked: {at_least: 0.95}
+correct_sentences_blocked: {at_most: 0.05}

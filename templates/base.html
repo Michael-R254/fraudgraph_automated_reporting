@@ -97,8 +97,10 @@
 {% block first %}{% endblock %}
 <section>
   <h2>Summary</h2>
-  {% if summary.lines %}{% for line in summary.lines %}{% set sentence, id = line.rsplit(" [", 1) %}<p>{{ sentence }} <span class="id">[{{ id }}</span></p>
-  {% endfor %}<p class="made"><em>Written by an LLM, {{ summary.model }}, from the evidence below. Every sentence passed automatic checks, but they cannot judge meaning. Rely on the evidence.</em></p>
+  {% if summary.lines or by_code %}{% for line in summary.lines or by_code %}{% set sentence, id = line.rsplit(" [", 1) %}<p>{{ sentence }} <span class="id">[{{ id }}</span></p>
+  {% endfor %}{% if by_code %}<p class="made"><em>Written by code from the evidence below, not by an LLM. {{ summary.status }}.</em></p>
+  {% else %}<p class="made"><em>Written by an LLM, {{ summary.model }}, from the evidence below. Every sentence passed automatic checks, but they cannot judge meaning. Rely on the evidence.</em></p>
+  {% endif %}
   {% else %}<p><strong>Summary unavailable.</strong> {{ summary.status }}. The evidence below is complete without it.</p>
   {% endif %}</section>
 {% block rest %}{% endblock %}

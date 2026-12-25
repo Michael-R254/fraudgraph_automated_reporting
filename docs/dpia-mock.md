@@ -38,7 +38,7 @@ A missed flag also has a cost, but it falls mostly on the insurer and its other 
 | A flag is treated as a finding | Every report says a person decides. Reports never say "fraudulent" or "guilty", and tests check this. The handler's next action never suggests rejecting or delaying a claim | People may still over-trust a ranked list |
 | Suspicion by association | Each signal shows a possible innocent explanation. The connections table says that a connection does not mean anyone did anything wrong. "Confirmed" always says "in the simulated data" | Each signal has one fixed innocent explanation, which may not fit. For claim `3120_12` it does not |
 | Unfair treatment by age or gender | Both are left out of the ranking, at a known cost in accuracy | Other details, such as number of contracts, could stand in for them. Not tested |
-| An LLM makes up a fact | Code works out every number. The LLM only words facts from a locked pack, and code checks every sentence. A report still works without it | The checker cannot judge meaning |
+| An LLM makes up a fact | Code works out every number. The LLM only words facts from a locked pack, and code checks every sentence and every word in it (decision 59). A report still works without it | Words from the evidence can still be put together wrongly |
 | Fraud answers leak into the graph or a report | The loader refuses answer columns. S1 uses only training claims' answers. Tests check both | None known |
 | Evidence is changed after a flag | Packs are locked with a fingerprint, and Postgres refuses edits and deletions | The database account is an administrator and could switch that protection off |
 | Data is seen by the wrong people | Everything runs on one computer. The API, n8n and the LLM listen only to it. Passwords live in `.env`, which Git never holds. Data never enters Git, except two small demo files | Reading reports needs no key, so any program on the computer can read them. The review form has no login. A login must be added before it is ever shared |
@@ -59,7 +59,8 @@ A missed flag also has a cost, but it falls mostly on the insurer and its other 
 | Simulated claims, links and answers | `data/` on the owner's computer, never in Git | Until deleted by the owner | The owner |
 | The graph | Neo4j in Docker, on the owner's computer | Until the volume is deleted | The owner |
 | Runs, evidence packs and decisions | Postgres in Docker. Edits and deletions are refused | Permanent by design | The owner, and any program on the computer that can reach the reports |
-| Reports and LLM summaries | Made again on request. Summaries are not saved | Not kept, apart from test outputs in `output/` | The owner |
+| Reports | Made again on request | Not kept, apart from test outputs in `output/` | The owner |
+| LLM summaries, passed or blocked | `output/verification/log.jsonl`, never in Git (decision 59) | Until deleted by the owner | The owner |
 | Reader test answers | `output/reader_test/`, never in Git. Reader codes only | Until the write-up is done, then the owner may delete them | The owner |
 
 **What real use would need.** Permanent records suit an audit trail but clash with keeping personal data no longer than needed, and with a person's right to have data corrected or erased. A real version would need a retention period set by policy, a way to remove a person's data while keeping a record that a flag existed, and a login for every reviewer instead of typed initials.

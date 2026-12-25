@@ -22,7 +22,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fraudai.audit.decisions import DECISIONS, RECORDED, history, record
 from fraudai.audit.store import read_pack
 from fraudai.db import _password, connect_postgres
-from fraudai.reports.llm import NO_SUMMARY, summarise
+from fraudai.reports import llm
+from fraudai.reports.llm import NO_SUMMARY, log_verification, summarise
 from fraudai.reports.render import KINDS, read_run, report
 
 # The names this computer may be called by. The last is what Docker containers call it.
@@ -68,7 +69,10 @@ def get_report(
     except ValueError as problem:
         raise HTTPException(500, f"No report: {problem}.") from problem
     # The database is closed by now, so a slow summary does not hold a connection open.
-    return report(kind, locked, run, summarise(pack) if summary else NO_SUMMARY, decisions)
+    written = summarise(pack) if summary else NO_SUMMARY
+    if written.trail:
+        log_verification(locked, run_id, written, llm.LOG)
+    return report(kind, locked, run, written, decisions)
 
 
 def review_key() -> str | None:

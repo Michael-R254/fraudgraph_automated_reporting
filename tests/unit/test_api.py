@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from fraudai.api import main
 from fraudai.evidence.pack import lock
-from fraudai.reports.llm import FAILED, UNREACHABLE, Summary
+from fraudai.reports.llm import FAILED, UNREACHABLE, WRITTEN, Summary
 from fraudai.reports.render import KINDS, report
 from tests.unit.test_render import RUN, facts
 
@@ -224,3 +224,17 @@ def test_other_computer_names_cannot_save_decisions(api, saved):
     answer = api.post(DECIDE, json=GOOD, headers={"X-Review-Key": KEY, "Host": "example.com"})
     assert answer.status_code == 400
     assert saved == []
+
+
+def test_a_summary_is_logged_and_a_failed_log_does_not_stop_the_report(api, monkeypatch, tmp_path):
+    line = "The claim amount is 1,234.50. [C2]"
+    rows = [{"sentence": line, "verdict": "supported"}]
+    written = Summary(WRITTEN, (line,), 1, "model", "prompt", (), (rows,))
+    monkeypatch.setattr(main, "summarise", lambda pack: written)
+    log = tmp_path / "log.jsonl"
+    monkeypatch.setattr(main.llm, "LOG", log)
+    assert "1,234.50. <span" in api.get(f"{REPORT}?summary=true").text
+    assert api.get(REPORT).status_code == 200  # no summary asked for, so nothing to log
+    assert len(log.read_text("utf-8").splitlines()) == 1
+    monkeypatch.setattr(main.llm, "LOG", tmp_path)  # a folder, so it cannot be written
+    assert api.get(f"{REPORT}?summary=true").status_code == 200

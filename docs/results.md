@@ -79,6 +79,8 @@ The rules were agreed and committed before any sentence was made (decision 49, c
 
 **What it means.** The wording stayed accurate, but it added nothing a template could not. The evidence tables in each report carry the information, and the summary repeats it.
 
+**Since then (24 December 2026).** An audit found that the checker passed made-up statements that cited a real ID. It was tightened, and now catches all three "partly" sentences above. The 97.0% was measured before that and is unchanged. See [report-quality-audit.md](report-quality-audit.md).
+
 ## Figures are trustworthy (tasks 6.1 to 6.3)
 
 **Result: met by automatic tests. No wrong number or unknown evidence ID has been found in a report.**
